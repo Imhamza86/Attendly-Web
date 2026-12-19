@@ -502,49 +502,6 @@ $func$;
 revoke all on function public.record_attendance_event(uuid,uuid,uuid,text,timestamptz,text,text,uuid,uuid,jsonb) from public, anon, authenticated;
 grant execute on function public.record_attendance_event(uuid,uuid,uuid,text,timestamptz,text,text,uuid,uuid,jsonb) to service_role;
 
-create or replace function public.record_manual_attendance(
-  _institution_id uuid,
-  _student_id uuid,
-  _event_type text,
-  _occurred_at timestamptz,
-  _idempotency_key text
-)
-returns jsonb
-language plpgsql security definer
-set search_path = public, auth, pg_temp
-as $func$
-declare
-  actor_id uuid := auth.uid();
-  student_class uuid;
-  institution_timezone text;
-  event_time timestamptz := coalesce(_occurred_at, now());
-  event_date date;
-begin
-  if actor_id is null then return jsonb_build_object('status','unauthenticated'); end if;
-  select class_id into student_class from public.students
-   where institution_id = _institution_id and id = _student_id and status = 'active';
-  if not found or student_class is null then return jsonb_build_object('status','student_unavailable'); end if;
-  select timezone into institution_timezone from public.institutions
-   where id = _institution_id and status = 'active';
-  if not found then return jsonb_build_object('status','institution_unavailable'); end if;
-  event_date := (event_time at time zone institution_timezone)::date;
-
-  if not public.has_institution_role(_institution_id, array['owner','admin']) then
-    if not public.has_institution_role(_institution_id, array['faculty'])
-       or not public.has_class_access_on_date(_institution_id, student_class, event_date) then
-      return jsonb_build_object('status','not_authorised');
-    end if;
-  end if;
-
-  return public.record_attendance_event(
-    _institution_id,_student_id,student_class,_event_type,event_time,_idempotency_key,
-    'manual',actor_id,null,'{}'::jsonb
-  );
-end;
-$func$;
-revoke all on function public.record_manual_attendance(uuid,uuid,text,timestamptz,text) from public, anon;
-grant execute on function public.record_manual_attendance(uuid,uuid,text,timestamptz,text) to authenticated;
-
 drop trigger if exists attendance_sessions_set_updated_at on public.attendance_sessions;
 create trigger attendance_sessions_set_updated_at before update on public.attendance_sessions
 for each row execute function public.set_updated_at();
