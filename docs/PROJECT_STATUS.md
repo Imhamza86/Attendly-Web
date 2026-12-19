@@ -3,34 +3,31 @@
 **Last reviewed:** 2026-12-19  
 **Current phase:** Phase 2 — identity, institution and authorization foundation.
 
-## Phase 1
-- React/TypeScript/Vite shell, routing, synthetic preview, responsive navigation, theme toggle and keyboard search.
-- Latest Phase 1 commit `05b04826d2340613912fff9ae07960a22f277fca` passed [CI run #14](https://github.com/Imhamza86/Attendly-Web/actions/runs/50487608776): TypeScript, lint, unit tests and production build.
-- Manual browser/screen-reader viewport checks remain external verification items; no WCAG conformance claim is made.
+## Completed implementation
+- React/TypeScript/Vite shell, routing, responsive navigation, synthetic preview, theme toggle and keyboard search.
+- Supabase browser client uses PKCE and tab-scoped session storage. The service-role key is never shipped to the browser.
+- Invitation-only sign-in configuration, membership loading, institution context and sign-out.
+- Owner/admin TOTP enrollment and challenge gate. Database role predicates require JWT AAL2 for privileged roles.
+- PostgreSQL tenant foundation: profiles, institutions, memberships and audit events, with row-level security.
+- Restricted institution bootstrap using trusted `app_metadata` and AAL2. Clients cannot assign the owner role.
+- CI checks TypeScript, lint, unit tests, production build, local Supabase migrations and pgTAP RLS tests.
 
-## Phase 2 — development implementation
-- Supabase JS client uses PKCE and tab-scoped session storage; service-role keys never enter the browser.
-- Invitation-only email magic-link sign-in; public self-registration disabled in local Supabase configuration.
-- Membership loading, institution context switching and sign-out.
-- Owner/admin TOTP enrollment and challenge gate; protected database role predicates require JWT AAL2.
-- Role/permission matrix and automated unit tests; UI permission checks are advisory, database RLS is authoritative.
-- PostgreSQL migration for profiles, institutions, memberships and audit events.
-- Tenant RLS, restricted owner bootstrap using trusted app_metadata + AAL2, and no client path to assign owner role.
-- Server-side invitation Edge Function validates session, AAL2, institution status, actor role, target role and origin; applies a per-actor/institution invitation rate limit, records audit history and rolls back partial failures.
-- Local Supabase configuration and pgTAP tests for profile creation, owner bootstrap, invalid slug, cross-tenant isolation, owner-role escalation and anonymous privilege denial.
-- CI runs TypeScript, lint, unit tests, production build, local Supabase migration and pgTAP tests.
+## Phase 2 security-gate hardening in this branch
+- Fixed the invitation Edge Function's undefined bearer-token variable. Auth validates the token with Supabase before its AAL2 claim is inspected.
+- Bounded invitation request size, validated UUID/email/role input and made membership/institution lookup errors fail closed.
+- Replaced the non-atomic invitation count check with an atomic database-backed per-actor/institution hourly limit.
+- New memberships stay `invited` until Supabase Auth confirms the invitee's email; a database trigger then activates them.
+- Restricted profile updates to the `display_name` column.
+- Added pgTAP coverage for invitation activation and rate-limit boundaries.
+- Added a manually dispatched, main-branch-only database deployment workflow. It previews changes by default and applies them only when explicitly selected.
 
-## CI verification
-- Phase 2 implementation commit `d79a5c63a62241eaa05809b81b1481d6cbe4a16d` passed [CI run #17](https://github.com/Imhamza86/Attendly-Web/actions/runs/50489344055). Both jobs succeeded: quality checks and Supabase migration/RLS tests.
-
-## Phase 2 external gate — not yet production-ready
-- No hosted Supabase development project is provisioned or connected; region, cost and legal/data-residency review remain open.
-- No production credentials, email sender/domain policy or real invitation delivery has been configured.
-- Institution bootstrap requires a platform-operator-set trusted app_metadata claim; no public self-service tenant creation.
-- Invitation function has not been deployed or live-tested.
-- MFA requires live Auth verification with an authenticator app.
-- Institution role matrix and onboarding policy need institutional approval before real accounts/data.
-- No real student data, production secrets or paid services have been used.
+## Verification status
+- Before this branch, CI run [#20](https://github.com/Imhamza86/Attendly-Web/actions/runs/50489760448) passed both jobs on commit `d97aea4a8a6e2028d85de8a42af5416db70831bd`.
+- This branch is not verified until its pull-request CI run completes successfully.
+- No hosted migration has been run. The hosted development project requires GitHub Actions repository secret `SUPABASE_ACCESS_TOKEN`, secret `SUPABASE_DB_PASSWORD`, and variable `SUPABASE_PROJECT_REF`.
+- The migration workflow defaults to dry-run. Review its output, then explicitly select `apply_migrations=true` to alter the hosted database.
+- The invitation Edge Function is not deployed. Set its runtime secrets, especially `APP_ORIGIN`, before deployment and perform live Auth/MFA/invitation tests.
+- Hosted Auth redirect URLs, email sender/domain configuration, institutional role-policy approval, backup/recovery checks and live security testing remain open.
 
 ## Safety boundary
-The development identity scaffold is implemented and its automated checks pass. Hosted Auth/email integration, institutional policy approval and live MFA/invitation verification remain prerequisites before production use.
+Local implementation and CI are not a production security certification. Do not use real student data until hosted RLS, MFA, invitation lifecycle, audit access, privacy obligations, backups and operational controls have been verified. No production-ready or OWASP ASVS conformance claim is made.
