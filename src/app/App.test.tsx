@@ -1,5 +1,40 @@
-import {render,screen} from "@testing-library/react";
+import {fireEvent,render,screen} from "@testing-library/react";
 import {MemoryRouter} from "react-router-dom";
-import {describe,expect,it} from "vitest";
+import {afterEach,describe,expect,it} from "vitest";
 import App from "./App";
-describe("Attendly application shell",()=>{it("labels synthetic demo content",()=>{render(<MemoryRouter><App/></MemoryRouter>);expect(screen.getByRole("heading",{name:/good morning, alex/i})).toBeInTheDocument();expect(screen.getByText(/demo environment/i)).toBeInTheDocument();});it("provides primary navigation",()=>{render(<MemoryRouter><App/></MemoryRouter>);expect(screen.getByRole("navigation",{name:/main navigation/i})).toBeInTheDocument();expect(screen.getByRole("link",{name:/students/i})).toBeInTheDocument();});});
+
+afterEach(()=>{
+  document.documentElement.removeAttribute("data-theme");
+  window.localStorage.clear();
+});
+
+describe("Attendly application shell",()=>{
+  it("labels synthetic demo content",()=>{
+    render(<MemoryRouter><App/></MemoryRouter>);
+    expect(screen.getByRole("heading",{name:/good morning, alex/i})).toBeInTheDocument();
+    expect(screen.getByText(/demo environment/i)).toBeInTheDocument();
+  });
+
+  it("provides primary navigation",()=>{
+    render(<MemoryRouter><App/></MemoryRouter>);
+    expect(screen.getByRole("navigation",{name:/main navigation/i})).toBeInTheDocument();
+    expect(screen.getByRole("link",{name:/students/i})).toBeInTheDocument();
+  });
+
+  it("switches and persists the colour theme",()=>{
+    render(<MemoryRouter><App/></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button",{name:/switch to dark theme/i}));
+    expect(document.documentElement).toHaveAttribute("data-theme","dark");
+    expect(window.localStorage.getItem("attendly-theme")).toBe("dark");
+    fireEvent.click(screen.getByRole("button",{name:/switch to light theme/i}));
+    expect(document.documentElement).toHaveAttribute("data-theme","light");
+  });
+
+  it("opens the command search with Ctrl+K and closes it with Escape",()=>{
+    render(<MemoryRouter><App/></MemoryRouter>);
+    fireEvent.keyDown(window,{key:"k",ctrlKey:true});
+    expect(screen.getByRole("dialog",{name:/quick navigation/i})).toBeInTheDocument();
+    fireEvent.keyDown(window,{key:"Escape"});
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});
