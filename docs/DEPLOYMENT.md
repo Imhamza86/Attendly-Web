@@ -4,7 +4,7 @@
 
 ## 1. Provider selection
 
-Before choosing a host/database provider compare:
+A Supabase development project is already provisioned for schema validation. The development migration workflow is manual and dry-run-first; it is not yet connected to the hosted database. Production provider and hosting remain unselected. Before production selection compare:
 - total monthly cost and free-tier limits;
 - database and authentication region availability near the initial user base;
 - backups, point-in-time recovery and restore procedures;
@@ -59,4 +59,4 @@ No production student data in development. Staging uses synthetic or anonymised 
 
 ## 6. Approval boundary
 
-No hosting account, domain, recurring payment or production service is to be created or activated without the project owner's explicit approval.
+The existing Supabase development project is the only selected hosted backend environment. Its migration requires the GitHub repository secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`, followed by review of the dry-run and explicit `apply_migrations=true` selection. No production hosting account, domain, recurring payment or production service is to be created or activated without the project owner's explicit approval.
