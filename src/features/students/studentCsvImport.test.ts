@@ -11,13 +11,13 @@ describe("student CSV preview",()=>{
   });
 
   it("resolves a class using name, division and academic year",()=>{
-    const result=previewStudentCsv("student_number,full_name\nCS001,Student One\nCS001,Student Two\nCS002,Student Three",[],["CS002"]);
+    const result=previewStudentCsv("student_number,full_name,class_name,division,academic_year\nCS001,Student One,Computer Science,A,2026-2027",classes,[]);
     expect(result.rows[0].classId).toBe("class-a");
     expect(result.rows[0].errors).toEqual([]);
   });
 
   it("rejects existing and repeated student numbers",()=>{
-    const result=previewStudentCsv("student_number,full_name\nCS001,Student One\nCS001,Student Two\nCS002,Student Three",[],["CS001"]);
+    const result=previewStudentCsv("student_number,full_name\nCS001,Student One\nCS001,Student Two\nCS002,Student Three",[],["CS002"]);
     expect(result.rows[0].errors).toEqual([]);
     expect(result.rows[1].errors).toContain("Student number is duplicated in this file.");
     expect(result.rows[2].errors).toContain("Student number already exists in this institution.");
@@ -35,7 +35,7 @@ describe("student CSV preview",()=>{
   });
 
   it("handles a UTF-8 BOM and CRLF line endings",()=>{
-    const result=previewStudentCsv("\uFEFFstudent_number,full_name\r\nCS001,Student One\r\n",[],[]);
+    const result=previewStudentCsv("﻿student_number,full_name\r\nCS001,Student One\r\n",[],[]);
     expect(result.error).toBeNull();
     expect(result.rows).toHaveLength(1);
   });
