@@ -1,0 +1,62 @@
+# Attendly deployment plan
+
+**Status:** Not deployed. Hosting, domain and paid services require explicit owner approval.
+
+## 1. Provider selection
+
+Before choosing a host/database provider compare:
+- total monthly cost and free-tier limits;
+- database and authentication region availability near the initial user base;
+- backups, point-in-time recovery and restore procedures;
+- MFA, audit logs, access controls and support;
+- edge/function execution and device API latency;
+- data processing terms and subprocessors;
+- uptime, quotas, rate limits and exit/migration path.
+
+Do not select based on a free tier alone if it cannot support required backups, availability or privacy controls.
+
+## 2. Environment topology
+
+Create independent development, staging and production environments. Each has its own:
+- auth project/tenant configuration;
+- database and migrations;
+- storage buckets;
+- function secrets and device credentials;
+- frontend environment variables;
+- monitoring and alerting.
+
+No production student data in development. Staging uses synthetic or anonymised records.
+
+## 3. Release flow
+
+1. Merge reviewed PR with CI passing.
+2. Apply migrations to staging.
+3. Run RLS, API, attendance, device and E2E tests.
+4. Build and deploy frontend to staging.
+5. Verify auth, permissions, exports, realtime status and device scan.
+6. Confirm backup and rollback readiness.
+7. Obtain owner approval.
+8. Apply production migration and deploy server functions.
+9. Deploy frontend.
+10. Run smoke tests and monitor.
+11. Record release commit, migration version and test evidence.
+
+## 4. Domain and transport security
+
+- Enforce HTTPS and valid TLS.
+- Configure HSTS only after HTTPS is stable and subdomain policy is understood.
+- Set CSP, frame-ancestors, Referrer-Policy, Permissions-Policy and MIME-sniffing protections.
+- Configure allowed origins narrowly; CORS is not authentication.
+- Disable directory listing and prevent accidental public access to storage/export objects.
+- Do not expose source maps publicly unless intentionally secured/needed; source maps are not a security boundary.
+
+## 5. Rollback
+
+- Frontend rollback: redeploy last known-good immutable build.
+- Function rollback: deploy previous compatible version.
+- Database rollback: use tested backward-compatible migration or restore/recovery plan; never assume code rollback reverses schema/data changes.
+- If attendance integrity is in question, pause device ingestion safely and preserve idempotency/audit evidence.
+
+## 6. Approval boundary
+
+No hosting account, domain, recurring payment or production service is to be created or activated without the project owner's explicit approval.
