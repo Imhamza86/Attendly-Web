@@ -12,7 +12,7 @@
 - Restricted institution bootstrap using trusted `app_metadata` and AAL2. Clients cannot assign the owner role.
 - CI checks TypeScript, lint, unit tests, production build, local Supabase migrations and pgTAP RLS tests.
 
-## Phase 2 security-gate hardening in this branch
+## Phase 2 security-gate hardening
 - Fixed the invitation Edge Function's undefined bearer-token variable. Auth validates the token with Supabase before its AAL2 claim is inspected.
 - Bounded invitation request size, validated UUID/email/role input and made membership/institution lookup errors fail closed.
 - Replaced the non-atomic invitation count check with an atomic database-backed per-actor/institution hourly limit.
@@ -23,7 +23,7 @@
 
 ## Verification status
 - Before this branch, CI run [#20](https://github.com/Imhamza86/Attendly-Web/actions/runs/50489760448) passed both jobs on commit `d97aea4a8a6e2028d85de8a42af5416db70831bd`.
-- This branch is not verified until its pull-request CI run completes successfully.
+- Pull request [#1](https://github.com/Imhamza86/Attendly-Web/pull/1) was merged as commit `16f6bf807272225ac54b2eb24385c793a489d003` after CI run [#27](https://github.com/Imhamza86/Attendly-Web/actions/runs/50495562216) passed both jobs: frontend quality checks and Supabase migrations/RLS tests.
 - No hosted migration has been run. The hosted development project requires GitHub Actions repository secret `SUPABASE_ACCESS_TOKEN`, secret `SUPABASE_DB_PASSWORD`, and variable `SUPABASE_PROJECT_REF`.
 - The migration workflow defaults to dry-run. Review its output, then explicitly select `apply_migrations=true` to alter the hosted database.
 - The invitation Edge Function is not deployed. Set its runtime secrets, especially `APP_ORIGIN`, before deployment and perform live Auth/MFA/invitation tests.
