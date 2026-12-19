@@ -114,9 +114,11 @@ export function AttendancePage(){
   const checkedInCount=students.filter(student=>{const status=sessionByStudent.get(student.id)?.status;return status==="checked_in"||status==="completed";}).length;
   const completedCount=students.filter(student=>sessionByStudent.get(student.id)?.status==="completed").length;
   const pendingCount=Math.max(0,students.length-checkedInCount);
+  const isToday=selectedDate===dateForTimezone(institutionTimezone);
 
   async function markAttendance(student:StudentRow,eventType:"IN"|"OUT"){
     if(!supabase||!institutionId||!canWrite)return;
+    if(!isToday){setError("New attendance can only be recorded for today. Use the audited correction workflow for historical changes.");return;}
     setBusyStudentId(student.id);setError("");setNotice("");
     const {data,error:rpcError}=await supabase.rpc("record_manual_attendance",{
       _institution_id:institutionId,
@@ -144,11 +146,14 @@ export function AttendancePage(){
     event.preventDefault();
     if(!supabase||!correctionTarget)return;
     if(correctionReason.trim().length<10){setError("Explain the correction in at least 10 characters.");return;}
+    let correctedCheckIn:string;let correctedCheckOut:string|null;
+    try{correctedCheckIn=fromLocalDateTime(correctionIn,institutionTimezone);correctedCheckOut=correctionOut?fromLocalDateTime(correctionOut,institutionTimezone):null;}
+    catch{setError("That time is invalid in the institution time zone. Check the selected date and time.");return;}
     setSavingCorrection(true);setError("");
     const {data,error:rpcError}=await supabase.rpc("correct_attendance_session",{
       _session_id:correctionTarget.id,
-      _new_check_in_at:fromLocalDateTime(correctionIn,institutionTimezone),
-      _new_check_out_at:correctionOut?fromLocalDateTime(correctionOut,institutionTimezone):null,
+      _new_check_in_at:correctedCheckIn,
+      _new_check_out_at:correctedCheckOut,
       _reason:correctionReason.trim(),
     });
     setSavingCorrection(false);
@@ -172,8 +177,8 @@ export function AttendancePage(){
     </div>
 
     <div className="attendance-table-card"><div className="attendance-card-heading"><div><strong>Class register</strong><p>{classes.find(item=>item.id===selectedClassId)?.name??"Select a class"} · {selectedDate}</p></div><span className="attendance-live-label"><i/> Database-backed</span></div>
-      {loadingClasses||loading?<div className="attendance-empty" role="status">Loading attendance records…</div>:classes.length===0?<div className="attendance-empty">No active classes are available to this account.</div>:students.length===0?<div className="attendance-empty">No active students are assigned to this class.</div>:<div className="records-table-wrap"><table className="records-table attendance-table"><thead><tr><th>STUDENT</th><th>STATUS</th><th>CHECK IN</th><th>CHECK OUT</th><th>ACTION</th></tr></thead><tbody>{students.map(student=>{const session=sessionByStudent.get(student.id);const status=session?.status??"not_started";return <tr key={student.id}><td><strong>{student.full_name}</strong><small className="attendance-student-number">{student.student_number}</small></td><td><span className={"records-status records-status--"+(status==="completed"?"active":status==="checked_in"?"warning":"inactive")}>{status==="completed"?"Completed":status==="checked_in"?"Checked in":"Not marked"}</span></td><td>{formatTime(session?.check_in_at??null,institutionTimezone)}</td><td>{formatTime(session?.check_out_at??null,institutionTimezone)}</td><td><div className="attendance-row-actions">{canWrite&&status!=="completed"&&<button className="button button-primary button-small" disabled={busyStudentId===student.id} onClick={()=>void markAttendance(student,status==="checked_in"?"OUT":"IN")}>{busyStudentId===student.id?"Saving…":status==="checked_in"?"Mark OUT":"Mark IN"}</button>}{canCorrect&&session&&status!=="not_started"&&<button className="records-action" onClick={()=>openCorrection(session)}>Correct</button>}</div></td></tr>;})}</tbody></table></div>}
-      <div className="attendance-card-footnote"><ShieldCheck size={14}/><span>Manual attendance is restricted to assigned faculty and MFA-verified administrators. Direct browser writes are blocked by database policy.</span></div>
+      {loadingClasses||loading?<div className="attendance-empty" role="status">Loading attendance records…</div>:classes.length===0?<div className="attendance-empty">No active classes are available to this account.</div>:students.length===0?<div className="attendance-empty">No active students are assigned to this class.</div>:<div className="records-table-wrap"><table className="records-table attendance-table"><thead><tr><th>STUDENT</th><th>STATUS</th><th>CHECK IN</th><th>CHECK OUT</th><th>ACTION</th></tr></thead><tbody>{students.map(student=>{const session=sessionByStudent.get(student.id);const status=session?.status??"not_started";return <tr key={student.id}><td><strong>{student.full_name}</strong><small className="attendance-student-number">{student.student_number}</small></td><td><span className={"records-status records-status--"+(status==="completed"?"active":status==="checked_in"?"warning":"inactive")}>{status==="completed"?"Completed":status==="checked_in"?"Checked in":"Not marked"}</span></td><td>{formatTime(session?.check_in_at??null,institutionTimezone)}</td><td>{formatTime(session?.check_out_at??null,institutionTimezone)}</td><td><div className="attendance-row-actions">{canWrite&&isToday&&status!=="completed"&&<button className="button button-primary button-small" disabled={busyStudentId===student.id} onClick={()=>void markAttendance(student,status==="checked_in"?"OUT":"IN")}>{busyStudentId===student.id?"Saving…":status==="checked_in"?"Mark OUT":"Mark IN"}</button>}{canCorrect&&session&&status!=="not_started"&&<button className="records-action" onClick={()=>openCorrection(session)}>Correct</button>}</div></td></tr>;})}</tbody></table></div>}
+      <div className="attendance-card-footnote"><ShieldCheck size={14}/><span>{canWrite&&!isToday?"Historical dates are read-only. Use an audited correction for a genuine historical mistake. ":"Manual attendance is restricted to assigned faculty and MFA-verified administrators. "}Direct browser writes are blocked by database policy.</span></div>
     </div>
 
     <div className="attendance-history-grid"><section className="attendance-history-card"><div className="attendance-card-heading"><div><strong><History size={15}/> Event history</strong><p>Immutable IN/OUT events for the selected class and date.</p></div><span>{events.length} events</span></div>{events.length===0?<div className="attendance-empty attendance-empty--compact">No attendance events recorded for this date.</div>:<div className="attendance-event-list">{events.map(item=><div className="attendance-event" key={item.id}><span className={"attendance-event-type attendance-event-type--"+item.event_type.toLowerCase()}>{item.event_type}</span><div><strong>{item.student_name_snapshot}</strong><small>{item.student_number_snapshot} · {item.source==="rfid"?"RFID reader":"Manual entry"}</small></div><time>{formatTime(item.occurred_at,institutionTimezone)}</time></div>)}</div>}</section>
