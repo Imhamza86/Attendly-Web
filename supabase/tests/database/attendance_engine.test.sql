@@ -38,8 +38,8 @@ select set_config('test.attendance_student_two',(select id::text from public.stu
 select set_config('test.attendance_student_inactive',(select id::text from public.students where institution_id=current_setting('test.attendance_institution')::uuid and student_number='ATT003'),true);
 select set_config('test.attendance_student_other',(select id::text from public.students where institution_id=current_setting('test.attendance_institution')::uuid and student_number='ATT004'),true);
 
-insert into public.faculty_class_assignments(institution_id,class_id,user_id,created_by)
-values(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_class_a')::uuid,'82000000-0000-4000-8000-000000000002','81000000-0000-4000-8000-000000000001');
+insert into public.faculty_class_assignments(institution_id,class_id,user_id,valid_from,created_by)
+values(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_class_a')::uuid,'82000000-0000-4000-8000-000000000002',current_date-1,'81000000-0000-4000-8000-000000000001');
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000001',true);
