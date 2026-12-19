@@ -16,6 +16,7 @@ export function FacultyAssignmentsPanel({classes}:{classes:ClassOption[]}){
   const [loading,setLoading]=useState(true);
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState("");
+  const institutionId=activeMembership?.institution_id;
   const activeClasses=classes.filter(c=>c.status==="active");
 
   async function loadAssignments(){
@@ -23,7 +24,7 @@ export function FacultyAssignmentsPanel({classes}:{classes:ClassOption[]}){
     setLoading(true);setError("");
     const [membershipsResult,assignmentsResult]=await Promise.all([
       supabase.from("memberships").select("user_id").eq("institution_id",activeMembership.institution_id).eq("role","faculty").eq("status","active"),
-      supabase.from("faculty_class_assignments").select("id,class_id,user_id,valid_from,valid_to").eq("institution_id",activeMembership.institution_id).is("valid_to",null).order("valid_from",{ascending:false})
+      supabase.from("faculty_class_assignments").select("id,class_id,user_id,valid_from,valid_to").eq("institution_id",institutionId).is("valid_to",null).order("valid_from",{ascending:false})
     ]);
     if(membershipsResult.error||assignmentsResult.error){setError("Faculty assignments could not be loaded. Check administrator access.");setFaculty([]);setAssignments([]);setLoading(false);return;}
     const memberIds=(membershipsResult.data??[]).map(m=>m.user_id);
@@ -37,7 +38,7 @@ export function FacultyAssignmentsPanel({classes}:{classes:ClassOption[]}){
     setLoading(false);
   }
 
-  useEffect(()=>{let alive=true;const run=async()=>{if(!supabase||!activeMembership){setLoading(false);return;}setLoading(true);const [m,a]=await Promise.all([supabase.from("memberships").select("user_id").eq("institution_id",activeMembership.institution_id).eq("role","faculty").eq("status","active"),supabase.from("faculty_class_assignments").select("id,class_id,user_id,valid_from,valid_to").eq("institution_id",activeMembership.institution_id).is("valid_to",null).order("valid_from",{ascending:false})]);if(!alive)return;if(m.error||a.error){setError("Faculty assignments could not be loaded. Check administrator access.");setLoading(false);return;}const ids=(m.data??[]).map(x=>x.user_id);const p=ids.length?await supabase.from("profiles").select("id,display_name").in("id",ids):{data:[],error:null};if(!alive)return;if(p.error){setError("Faculty profile names could not be loaded. Check administrator MFA.");}else{const names=new Map<string,string>((p.data??[]).map(x=>[x.id,x.display_name] as [string,string]));setFaculty(ids.map(id=>({user_id:id,display_name:names.get(id)||"Faculty member"})));setAssignments((a.data??[]) as Assignment[]);}setLoading(false);};void run();return()=>{alive=false;};},[activeMembership?.institution_id]);
+  useEffect(()=>{let alive=true;const run=async()=>{if(!supabase||!institutionId){setLoading(false);return;}setLoading(true);const [m,a]=await Promise.all([supabase.from("memberships").select("user_id").eq("institution_id",institutionId).eq("role","faculty").eq("status","active"),supabase.from("faculty_class_assignments").select("id,class_id,user_id,valid_from,valid_to").eq("institution_id",activeMembership.institution_id).is("valid_to",null).order("valid_from",{ascending:false})]);if(!alive)return;if(m.error||a.error){setError("Faculty assignments could not be loaded. Check administrator access.");setLoading(false);return;}const ids=(m.data??[]).map(x=>x.user_id);const p=ids.length?await supabase.from("profiles").select("id,display_name").in("id",ids):{data:[],error:null};if(!alive)return;if(p.error){setError("Faculty profile names could not be loaded. Check administrator MFA.");}else{const names=new Map<string,string>((p.data??[]).map(x=>[x.id,x.display_name] as [string,string]));setFaculty(ids.map(id=>({user_id:id,display_name:names.get(id)||"Faculty member"})));setAssignments((a.data??[]) as Assignment[]);}setLoading(false);};void run();return()=>{alive=false;};},[institutionId]);
 
   async function assignFaculty(event:FormEvent<HTMLFormElement>){
     event.preventDefault();if(!supabase||!activeMembership||!user||!classId||!userId)return;
