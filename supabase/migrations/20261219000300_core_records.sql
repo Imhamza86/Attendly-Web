@@ -72,7 +72,7 @@ create or replace function public.validate_faculty_class_assignment()
 returns trigger
 language plpgsql security definer
 set search_path = public, pg_temp
-as $
+as $func$
 declare
   member_role text;
   member_status text;
@@ -86,7 +86,7 @@ begin
   end if;
   return new;
 end;
-$;
+$func$;
 revoke all on function public.validate_faculty_class_assignment() from public, anon, authenticated;
 drop trigger if exists faculty_assignment_validate on public.faculty_class_assignments;
 create trigger faculty_assignment_validate
