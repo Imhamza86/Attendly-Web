@@ -30,7 +30,7 @@ select is((select status from public.memberships where user_id='30000000-0000-40
 set local role service_role;
 select is(public.consume_invitation_rate_limit(current_setting('test.institution_id')::uuid,'10000000-0000-4000-8000-000000000001',10),true,'first invitation request is allowed');
 select is((select count(*)::integer from generate_series(1,9) g where public.consume_invitation_rate_limit(current_setting('test.institution_id')::uuid,'10000000-0000-4000-8000-000000000001',10)),9,'requests up to the configured limit are allowed');
-select is(public.consume_invitation_rate_limit('40000000-0000-4000-8000-000000000004','10000000-0000-4000-8000-000000000001',10),false,'request above the configured limit is rejected');
+select is(public.consume_invitation_rate_limit(current_setting('test.institution_id')::uuid,'10000000-0000-4000-8000-000000000001',10),false,'request above the configured limit is rejected');
 reset role;
 select * from finish();
 rollback;
