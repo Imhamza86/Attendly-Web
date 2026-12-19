@@ -168,7 +168,7 @@ Deno.serve(async (req: Request) => {
   const credentialId = typeof body.credentialId === "string" ? body.credentialId : "";
   if (!uuidPattern.test(credentialId)) return respond(origin, 400, { error: "Valid credential is required" });
   const { data: revoked, error: revokeError } = await admin.from("rfid_credentials")
-    .update({ status: "revoked", revoked_at: new Date().toISOString() })
+    .update({ status: "revoked", revoked_at: new Date().toISOString(), modified_by: user.id })
     .eq("institution_id", institutionId).eq("id", credentialId).eq("status", "active")
     .select("id").maybeSingle();
   if (revokeError) return respond(origin, 503, { error: "Credential could not be revoked" });
