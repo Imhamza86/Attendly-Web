@@ -1,5 +1,5 @@
 import {useEffect,useState} from "react";
-import {NavLink,Outlet} from "react-router-dom";
+import {NavLink,Outlet,useLocation} from "react-router-dom";
 import {useAuth} from "../lib/auth/AuthProvider";
 import {Activity,Bell,BookOpen,CalendarDays,ChevronDown,Command,LayoutDashboard,Menu,Monitor,Moon,Search,Settings2,ShieldCheck,Sun,Users,X} from "lucide-react";
 
@@ -15,10 +15,12 @@ function getInitialTheme(): "light"|"dark" {
 }
 
 export function AppShell(){
+  const location=useLocation();
   const [open,setOpen]=useState(false);
   const [search,setSearch]=useState(false);
   const [theme,setTheme]=useState<"light"|"dark">(getInitialTheme);
   const {isConfigured,user,memberships,activeMembership,setActiveInstitution,signOut}=useAuth();
+  const pageLabel=location.pathname==="/students"?"Students":location.pathname==="/classes"?"Classes & sessions":location.pathname==="/attendance"?"Attendance":location.pathname==="/devices"?"Devices":location.pathname==="/reports"?"Reports":location.pathname==="/team"?"Team & roles":location.pathname==="/settings"?"Settings":"Overview";
   const workspaceName=activeMembership?.institutions?.name??"Northstar Institute";
   const accountLabel=user?.email??"Alex Morgan";
   const roleLabel=activeMembership?.role??"Demo administrator";
@@ -57,9 +59,9 @@ export function AppShell(){
       <div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><Command size={16}/></div><strong>Need a shortcut?</strong><span>Search your workspace to jump to a task.</span><button onClick={()=>setSearch(true)}>Open search <span>⌘ K</span></button></div><div className="profile-row"><div className="profile-avatar">{accountLabel.slice(0,2).toUpperCase()}</div><div className="profile-copy"><strong>{accountLabel}</strong><span>{roleLabel}</span></div>{isConfigured&&<button className="icon-button" aria-label="Sign out" title="Sign out" onClick={()=>void signOut()}><ChevronDown size={17}/></button>}</div></div>
     </aside>
     <div className="main-column">
-      <header className="topbar"><div className="topbar-left"><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={()=>setOpen(true)}><Menu size={20}/></button><div className="breadcrumb"><span>Workspace</span><span>/</span><strong>Overview</strong></div></div><div className="topbar-actions"><button className="search-trigger" onClick={()=>setSearch(true)} aria-label="Search workspace (Control or Command plus K)"><Search size={16}/><span>Search anything...</span><kbd>⌘ K</kbd></button><button className="icon-button theme-toggle" aria-label={theme==="light"?"Switch to dark theme":"Switch to light theme"} title={theme==="light"?"Switch to dark theme":"Switch to light theme"} onClick={()=>setTheme(value=>value==="light"?"dark":"light")}>{theme==="light"?<Moon size={18}/>:<Sun size={18}/>}</button><button className="icon-button notification-button" aria-label="Notifications"><Bell size={19}/><i/></button><div className="topbar-date">SAT, 19 DEC</div></div></header>
+      <header className="topbar"><div className="topbar-left"><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={()=>setOpen(true)}><Menu size={20}/></button><div className="breadcrumb"><span>Workspace</span><span>/</span><strong>{pageLabel}</strong></div></div><div className="topbar-actions"><button className="search-trigger" onClick={()=>setSearch(true)} aria-label="Search workspace (Control or Command plus K)"><Search size={16}/><span>Search anything...</span><kbd>⌘ K</kbd></button><button className="icon-button theme-toggle" aria-label={theme==="light"?"Switch to dark theme":"Switch to light theme"} title={theme==="light"?"Switch to dark theme":"Switch to light theme"} onClick={()=>setTheme(value=>value==="light"?"dark":"light")}>{theme==="light"?<Moon size={18}/>:<Sun size={18}/>}</button><button className="icon-button notification-button" aria-label="Notifications"><Bell size={19}/><i/></button><div className="topbar-date">SAT, 19 DEC</div></div></header>
       <main id="main-content" className="page-content" tabIndex={-1}><Outlet/></main>
-      <footer className="app-footer"><span>Attendly workspace</span><span>Phase 1 preview · Synthetic data only</span></footer>
+      <footer className="app-footer"><span>Attendly workspace</span><span>Development preview · Overview uses synthetic data</span></footer>
     </div>
     {search&&<div className="dialog-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)setSearch(false);}}><section className="search-dialog" role="dialog" aria-modal="true" aria-labelledby="search-title" onKeyDown={event=>{if(event.key==="Escape")setSearch(false);}}><div className="search-dialog-input"><Search size={19}/><label className="sr-only" htmlFor="workspace-search">Search workspace</label><input id="workspace-search" autoFocus placeholder="Search pages and workspace..." onKeyDown={event=>{if(event.key==="Escape")setSearch(false);}}/><button className="icon-button" aria-label="Close search" onClick={()=>setSearch(false)}><X size={18}/></button></div><h2 id="search-title">Quick navigation</h2><div className="search-options">{items.map(item=><NavLink key={item.to} to={item.to} onClick={()=>setSearch(false)}><item.icon size={17}/>{item.label}<span>↵</span></NavLink>)}</div><p>Navigation preview only. Workspace-wide results arrive with connected data.</p></section></div>}
   </div>;
