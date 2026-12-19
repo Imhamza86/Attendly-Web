@@ -40,6 +40,6 @@ jobs:
         with:
           version: latest
       - name: Start local Supabase stack
-        run: supabase start -x studio,edge-runtime,logflare,vector,analytics,storage-api,imgproxy
+        run: supabase start -x studio,edge-runtime,logflare,vector,analytics,storage-api,imgproxy,inbucket
       - name: Apply migrations and run pgTAP tests
         run: supabase test db
