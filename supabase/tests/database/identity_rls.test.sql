@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(15);
 insert into auth.users(id,instance_id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
 values
 ('10000000-0000-4000-8000-000000000001','00000000-0000-0000-0000-000000000000','authenticated','authenticated','owner-a@test.invalid','',now(),'{ "can_create_institution": true }','{}',now(),now()),
@@ -21,6 +21,8 @@ select set_config('request.jwt.claims','{"sub":"20000000-0000-4000-8000-00000000
 select is((select count(*)::integer from public.institutions),0,'cross-tenant institution invisible');
 select throws_ok($$insert into public.memberships(institution_id,user_id,role,created_by) values(current_setting('test.institution_id')::uuid,'20000000-0000-4000-8000-000000000002','owner',auth.uid())$$,'42501',null,'user cannot self-assign owner');
 select is(has_table_privilege('anon','public.institutions','SELECT'),false,'anonymous role has no SELECT grant');
+select is(has_column_privilege('authenticated','public.profiles','display_name','UPDATE'),true,'members can update their display name');
+select is(has_column_privilege('authenticated','public.profiles','created_at','UPDATE'),false,'members cannot update profile metadata');
 reset role;
 insert into public.memberships(institution_id,user_id,role,status,created_by)
 values(current_setting('test.institution_id')::uuid,'30000000-0000-4000-8000-000000000003','faculty','invited','10000000-0000-4000-8000-000000000001');
