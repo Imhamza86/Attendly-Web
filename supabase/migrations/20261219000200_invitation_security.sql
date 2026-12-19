@@ -1,3 +1,7 @@
+-- Ensure already-provisioned databases lose the old table-wide profile UPDATE grant.
+revoke update on public.profiles from authenticated;
+grant update(display_name) on public.profiles to authenticated;
+
 -- Atomic per-actor, per-institution invitation throttling.
 create table if not exists public.invitation_rate_limits (
   institution_id uuid not null references public.institutions(id) on delete cascade,
