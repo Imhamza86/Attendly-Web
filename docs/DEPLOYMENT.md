@@ -27,7 +27,16 @@ Create independent development, staging and production environments. Each has it
 
 No production student data in development. Staging uses synthetic or anonymised records.
 
-## 3. Release flow
+## 3. Edge Function configuration
+
+The invitation and RFID credential Edge Functions are not deployed yet. Before deploying them:
+- Set `APP_ORIGIN` to the exact HTTPS frontend origin (scheme and hostname, no path).
+- Set `RFID_HMAC_SECRET` to a cryptographically random secret with at least 32 bytes. Keep it only in Supabase Edge Function secrets; never commit or send it in chat.
+- Supabase provides `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` to deployed functions. The service-role key must never be exposed to browser code.
+- Deploy only after the corresponding database migrations are applied and reviewed.
+- Verify invitation flow, MFA/AAL2 checks, RFID issue/list/revoke, rate limiting, audit actor attribution and CORS from the deployed frontend origin.
+
+## 4. Release flow
 
 1. Merge reviewed PR with CI passing.
 2. Apply migrations to staging.
@@ -41,7 +50,7 @@ No production student data in development. Staging uses synthetic or anonymised 
 10. Run smoke tests and monitor.
 11. Record release commit, migration version and test evidence.
 
-## 4. Domain and transport security
+## 5. Domain and transport security
 
 - Enforce HTTPS and valid TLS.
 - Configure HSTS only after HTTPS is stable and subdomain policy is understood.
@@ -50,13 +59,13 @@ No production student data in development. Staging uses synthetic or anonymised 
 - Disable directory listing and prevent accidental public access to storage/export objects.
 - Do not expose source maps publicly unless intentionally secured/needed; source maps are not a security boundary.
 
-## 5. Rollback
+## 6. Rollback
 
 - Frontend rollback: redeploy last known-good immutable build.
 - Function rollback: deploy previous compatible version.
 - Database rollback: use tested backward-compatible migration or restore/recovery plan; never assume code rollback reverses schema/data changes.
 - If attendance integrity is in question, pause device ingestion safely and preserve idempotency/audit evidence.
 
-## 6. Approval boundary
+## 7. Approval boundary
 
 The existing Supabase development project is the only selected hosted backend environment. Its migration requires the GitHub repository secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`, followed by review of the dry-run and explicit `apply_migrations=true` selection. No production hosting account, domain, recurring payment or production service is to be created or activated without the project owner's explicit approval.

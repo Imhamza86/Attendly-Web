@@ -43,3 +43,17 @@ jobs:
         run: supabase start -x studio,edge-runtime,logflare,vector,storage-api,imgproxy,mailpit
       - name: Apply migrations and run pgTAP tests
         run: supabase test db
+
+  edge-functions:
+    name: Edge Function typecheck and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Typecheck Edge Functions
+        run: deno check supabase/functions/invite-member/index.ts supabase/functions/manage-rfid-credential/index.ts
+      - name: Test RFID normalization and fingerprinting
+        run: deno test supabase/functions/manage-rfid-credential/shared.deno.ts

@@ -23,7 +23,7 @@
 ## Phase 3 — Core records
 - Classes, faculty assignments, students and RFID credential lifecycle.
 - Import validation/preview and safe export foundation.
-**Current work:** Core-record schema and tenant RLS are merged and CI-tested; Students/Classes workspace screens are merged. Faculty assignment UI and institution-scoped profile visibility are in implementation. RFID credential issue/revoke service, import preview and hosted verification remain.
+**Current work:** Core-record schema, tenant RLS, Students/Classes screens, faculty assignment UI and institution-scoped profile visibility are merged and CI-tested. RFID credential issue/revoke Edge Function and admin UI are in review; import preview and hosted verification remain.
 **Gate:** CI passes; CRUD scope, audit, tenant isolation and validation tests pass; hosted development migration is reviewed and applied.
 
 ## Phase 4 — Attendance engine
