@@ -26,6 +26,7 @@ select set_config('request.jwt.claims','{"role":"service_role"}',true);
 select lives_ok($$insert into public.rfid_credentials(institution_id,student_id,uid_fingerprint,created_by) values(current_setting('test.rfid_audit_institution')::uuid, current_setting('test.rfid_audit_student')::uuid, repeat('a',64),'71000000-0000-4000-8000-000000000001')$$,'service role can issue an RFID credential');
 reset role;
 select is((select count(*)::integer from public.audit_events where institution_id=current_setting('test.rfid_audit_institution')::uuid and resource_type='rfid_credentials' and action='rfid_credentials.insert' and actor_user_id='71000000-0000-4000-8000-000000000001'),1,'credential issue audit preserves creator identity');
+select is((select count(*)::integer from information_schema.columns where table_schema='public' and table_name='rfid_credentials' and column_name='uid'),0,'raw RFID UID is never stored as a database column');
 
 set local role service_role;
 select set_config('request.jwt.claim.sub','',true);
