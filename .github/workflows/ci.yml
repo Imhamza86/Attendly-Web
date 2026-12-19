@@ -56,4 +56,4 @@ jobs:
       - name: Typecheck Edge Functions
         run: deno check supabase/functions/invite-member/index.ts supabase/functions/manage-rfid-credential/index.ts
       - name: Test RFID normalization and fingerprinting
-        run: deno test supabase/functions/manage-rfid-credential/shared.test.ts
+        run: deno test supabase/functions/manage-rfid-credential/shared.deno.ts
