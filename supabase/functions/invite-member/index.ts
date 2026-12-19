@@ -28,7 +28,7 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
 
   // Verify the JWT with Supabase Auth before trusting its MFA claim.
-  const { data: { user }, error: userError } = await caller.auth.getUser();
+  const token = authorization.replace(/^Bearer\\s+/i, "");\n  const { data: { user }, error: userError } = await caller.auth.getUser(token);
   if (userError || !user) return respond(401, { error: "Invalid session" });
   const jwtParts = authorization.replace(/^Bearer\s+/i, "").split(".");
   if (jwtParts.length !== 3) return respond(401, { error: "Invalid session claims" });
