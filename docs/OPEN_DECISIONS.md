@@ -4,11 +4,11 @@ These are intentionally visible rather than silently assumed. Resolve each befor
 
 | ID | Decision / input | Current proposal | Needed from / when |
 |---|---|---|---|
-| D-01 | Production backend provider | Supabase/Postgres candidate | Compare region, cost, limits, backup and privacy before Phase 2 |
+| D-01 | Development backend provider | Supabase development project selected and provisioned (`naueetpouqmhchyepxix`); hosted migrations are still pending. Production provider remains undecided. | Confirm region, cost, limits, backup and privacy before production selection |
 | D-02 | Hosting and domain | No provider selected; no deployment authorised | Owner approval before Phase 8 |
 | D-03 | Institution identity and branding | Attendly neutral brand; no institution name invented | Owner supplies official name/logo if desired |
-| D-04 | User onboarding | Admin invitation + managed auth | Confirm institution email/domain policy before Phase 2 |
-| D-05 | Role policy | Owner, admin, faculty, operator, auditor | Institution owner approves matrix before Phase 2 |
+| D-04 | User onboarding | Admin invitation + managed auth implemented in code; hosted Auth and email flow not yet verified | Confirm institution email/domain policy before live onboarding |
+| D-05 | Role policy | Owner, admin, faculty, operator, auditor; Phase 2/3 RLS baseline implemented | Institution owner approves matrix before live data |
 | D-06 | Attendance day rules | First IN, second OUT, third rejected | Confirm with institution before live pilot |
 | D-07 | Session/late/absence rules | Not included in initial state machine | Institution policy needed before schedule/absence features |
 | D-08 | Academic calendar and holidays | Admin-managed calendar | Academic calendar needed before absence calculations |
