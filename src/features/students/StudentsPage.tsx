@@ -20,20 +20,21 @@ export function StudentsPage(){
   const [selectedStudent,setSelectedStudent]=useState<StudentRow|null>(null);
   const canWrite=can(activeMembership?.role,"students:write");
   const canManageRfid=can(activeMembership?.role,"rfid:manage");
+  const institutionId=activeMembership?.institution_id;
 
   async function loadRecords(){
     if(!supabase||!activeMembership){setLoading(false);return;}
     setLoading(true);setError("");
     const [studentResult,classResult]=await Promise.all([
       supabase.from("students").select("id,student_number,full_name,class_id,status,created_at,classes(name,division)").eq("institution_id",activeMembership.institution_id).order("full_name"),
-      supabase.from("classes").select("id,name,division,status").eq("institution_id",activeMembership.institution_id).eq("status","active").order("name")
+      supabase.from("classes").select("id,name,division,status").eq("institution_id",institutionId).eq("status","active").order("name")
     ]);
     if(studentResult.error||classResult.error){setError("Student records could not be loaded. Check your access and try again.");setRows([]);setClasses([]);}
     else{setRows((studentResult.data??[]) as unknown as StudentRow[]);setClasses((classResult.data??[]) as ClassOption[]);}
     setLoading(false);
   }
 
-  useEffect(()=>{let alive=true;const run=async()=>{if(!supabase||!activeMembership){setLoading(false);return;}setLoading(true);const [s,c]=await Promise.all([supabase.from("students").select("id,student_number,full_name,class_id,status,created_at,classes(name,division)").eq("institution_id",activeMembership.institution_id).order("full_name"),supabase.from("classes").select("id,name,division,status").eq("institution_id",activeMembership.institution_id).eq("status","active").order("name")]);if(!alive)return;if(s.error||c.error){setError("Student records could not be loaded. Check your access and try again.");setRows([]);setClasses([]);}else{setRows((s.data??[]) as unknown as StudentRow[]);setClasses((c.data??[]) as ClassOption[]);}setLoading(false);};void run();return()=>{alive=false;};},[activeMembership?.institution_id]);
+  useEffect(()=>{let alive=true;const run=async()=>{if(!supabase||!institutionId){setLoading(false);return;}setLoading(true);const [s,c]=await Promise.all([supabase.from("students").select("id,student_number,full_name,class_id,status,created_at,classes(name,division)").eq("institution_id",institutionId).order("full_name"),supabase.from("classes").select("id,name,division,status").eq("institution_id",activeMembership.institution_id).eq("status","active").order("name")]);if(!alive)return;if(s.error||c.error){setError("Student records could not be loaded. Check your access and try again.");setRows([]);setClasses([]);}else{setRows((s.data??[]) as unknown as StudentRow[]);setClasses((c.data??[]) as ClassOption[]);}setLoading(false);};void run();return()=>{alive=false;};},[institutionId]);
 
   const filtered=useMemo(()=>{const term=query.trim().toLowerCase();if(!term)return rows;return rows.filter(s=>s.full_name.toLowerCase().includes(term)||s.student_number.toLowerCase().includes(term)||(s.classes?.name??"").toLowerCase().includes(term));},[rows,query]);
 
