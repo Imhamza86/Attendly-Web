@@ -28,13 +28,13 @@ export function ClassesPage(){
 
   async function createClass(event:FormEvent<HTMLFormElement>){
     event.preventDefault();if(!supabase||!activeMembership||!canWrite)return;
-    const form=new FormData(event.currentTarget);const name=String(form.get("name")??"").trim();const division=String(form.get("division")??"").trim();const academicYear=String(form.get("academic_year")??"").trim();
+    const formElement=event.currentTarget;const form=new FormData(formElement);const name=String(form.get("name")??"").trim();const division=String(form.get("division")??"").trim();const academicYear=String(form.get("academic_year")??"").trim();
     if(!name||!academicYear){setError("Class name and academic year are required.");return;}
     setSaving(true);setError("");
     const {error:insertError}=await supabase.from("classes").insert({institution_id:activeMembership.institution_id,name,division,academic_year:academicYear});
     setSaving(false);
     if(insertError){setError(insertError.code==="23505"?"That class, division and academic year already exist.":"Class could not be created. Check the details and your permissions.");return;}
-    setShowForm(false);event.currentTarget.reset();await loadClasses();
+    setShowForm(false);formElement.reset();await loadClasses();
   }
   async function toggleStatus(row:ClassRow){
     if(!supabase||!canWrite||!activeMembership)return;const next=row.status==="active"?"archived":"active";setError("");
