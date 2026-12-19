@@ -1,71 +1,36 @@
 # Attendly-Web project status
 
 **Last reviewed:** 2026-12-19  
-**Current phase:** Phase 1 — repository and engineering foundation.
+**Current phase:** Phase 2 — identity, institution and authorization foundation.
 
-## Repository
+## Phase 1
+- React/TypeScript/Vite shell, routing, synthetic preview, responsive navigation, theme toggle and keyboard search.
+- Latest Phase 1 commit `05b04826d2340613912fff9ae07960a22f277fca` passed [CI run #14](https://github.com/Imhamza86/Attendly-Web/actions/runs/50487608776): TypeScript, lint, unit tests and production build.
+- Manual browser/screen-reader viewport checks remain external verification items; no WCAG conformance claim is made.
 
-- Repository: [Imhamza86/Attendly-Web](https://github.com/Imhamza86/Attendly-Web)
-- Branch: main
-- Product, architecture and security baseline: documented in Phase 0.
-- Hosting/deployment: not selected or authorised.
-- README: expanded with project badges, icon-led navigation, setup, architecture, security, delivery status and proposed enterprise-governance improvements.
+## Phase 2 — development implementation
+- Supabase JS client uses PKCE and tab-scoped session storage; service-role keys never enter the browser.
+- Invitation-only email magic-link sign-in; public self-registration disabled in local Supabase configuration.
+- Membership loading, institution context switching and sign-out.
+- Owner/admin TOTP enrollment and challenge gate; protected database role predicates require JWT AAL2.
+- Role/permission matrix and automated unit tests; UI permission checks are advisory, database RLS is authoritative.
+- PostgreSQL migration for profiles, institutions, memberships and audit events.
+- Tenant RLS, restricted owner bootstrap using trusted app_metadata + AAL2, and no client path to assign owner role.
+- Server-side invitation Edge Function validates session, AAL2, institution status, actor role, target role and origin; applies a per-actor/institution invitation rate limit, records audit history and rolls back partial failures.
+- Local Supabase configuration and pgTAP tests for profile creation, owner bootstrap, invalid slug, cross-tenant isolation, owner-role escalation and anonymous privilege denial.
+- CI runs TypeScript, lint, unit tests, production build, local Supabase migration and pgTAP tests.
 
-## Phase 0 — completed
+## CI verification
+- Phase 2 implementation commit `d79a5c63a62241eaa05809b81b1481d6cbe4a16d` passed [CI run #17](https://github.com/Imhamza86/Attendly-Web/actions/runs/50489344055). Both jobs succeeded: quality checks and Supabase migration/RLS tests.
 
-- Product requirements and scope.
-- Design system and reference-derived design decisions.
-- Application architecture and platform ADR.
-- Data model and attendance event integrity ADR.
-- API contract and RFID device protocol.
-- Role/permission matrix.
-- Security standard and threat model.
-- Privacy/data governance baseline.
-- UX/navigation/page interaction specification.
-- Accessibility requirements.
-- QA strategy and release checklist.
-- Operations, deployment plan and incident response.
-- Environment/secret handling.
-- Roadmap, open decisions, requirements traceability and glossary.
-- Existing RFID prototype boundary and migration plan.
-- Reference provenance and UI library evaluation.
+## Phase 2 external gate — not yet production-ready
+- No hosted Supabase development project is provisioned or connected; region, cost and legal/data-residency review remain open.
+- No production credentials, email sender/domain policy or real invitation delivery has been configured.
+- Institution bootstrap requires a platform-operator-set trusted app_metadata claim; no public self-service tenant creation.
+- Invitation function has not been deployed or live-tested.
+- MFA requires live Auth verification with an authenticator app.
+- Institution role matrix and onboarding policy need institutional approval before real accounts/data.
+- No real student data, production secrets or paid services have been used.
 
-## Phase 1 — implemented foundation
-
-- React + TypeScript + Vite application foundation and React Router route tree.
-- Responsive application shell with semantic landmarks, skip link and mobile navigation drawer.
-- Overview preview using explicitly labelled synthetic sample data; no live system is implied.
-- Navigation foundations for overview, attendance, students, classes, devices, reports, team and settings.
-- Search dialog, global Ctrl/Cmd+K shortcut and Escape-to-close behaviour.
-- Light/dark theme toggle with persisted preference and system-preference initial fallback.
-- Expanded semantic theme tokens and dark-surface styling.
-- Compact-width CSS adjustments, horizontally-contained data table and reduced-motion override.
-- TypeScript, ESLint and Vitest tooling; GitHub Actions quality workflow.
-- Tests for synthetic demo labelling, primary navigation, theme persistence/toggling and keyboard search open/close.
-- Project README, .env.example and documentation baseline.
-- Previous green CI run #9 passed on commit `6bbf89e72d2b3fccae692807f50d9f60692baa79` ([run details](https://github.com/Imhamza86/Attendly-Web/actions/runs/50485799898)).
-- The current UI changes have been pushed to `main`; their CI run must be checked before treating the latest commit as green.
-
-## Phase 1 verification still outstanding
-
-These checks cannot honestly be marked passed from source inspection alone:
-
-- Latest CI run for the current UI commits: pending verification.
-- Browser visual and interaction review at 390×844, 768×1024 and 1440×900.
-- 320 CSS px reflow and 200% zoom in a real browser.
-- Manual light/dark contrast review, including focus, status and disabled states.
-- Keyboard-only and screen-reader spot checks on a real browser/assistive-technology combination.
-- Browser console, broken-asset and cross-browser checks.
-- Local developer-machine execution has not been independently verified.
-
-## Phase 1 exit decision
-
-**Status: implementation substantially delivered; formal exit gate not yet verified.**
-
-The code now includes the missing theme control, persistent preference, keyboard search shortcut, additional shell tests and dark/compact viewport styling. The remaining checks above require a real browser/device and accessibility review; a green TypeScript/lint/unit/build workflow cannot prove them. No false WCAG 2.2 AA or responsive sign-off is claimed.
-
-No backend provider or hosting account has been provisioned. No real student data or credentials are included. Feature pages beyond the overview remain clearly identified as preview placeholders and are intentionally Phase 3+ scope.
-
-## Phase 2 readiness
-
-Phase 2 implementation can begin on a reversible development scaffold, but production identity and tenant authorization remain gated by the open decisions in `docs/OPEN_DECISIONS.md`: backend provider evaluation (D-01), institution onboarding/email policy (D-04), and institution-approved role matrix (D-05). No production account, paid service, or real-data environment is authorised by this status update.
+## Safety boundary
+The development identity scaffold is implemented and its automated checks pass. Hosted Auth/email integration, institutional policy approval and live MFA/invitation verification remain prerequisites before production use.
