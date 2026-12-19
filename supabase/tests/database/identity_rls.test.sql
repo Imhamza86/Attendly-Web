@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(13);
 insert into auth.users(id,instance_id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
 values
 ('10000000-0000-4000-8000-000000000001','00000000-0000-0000-0000-000000000000','authenticated','authenticated','owner-a@test.invalid','',now(),'{ "can_create_institution": true }','{}',now(),now()),
@@ -28,7 +28,7 @@ select is((select status from public.memberships where user_id='30000000-0000-40
 update auth.users set email_confirmed_at=now() where id='30000000-0000-4000-8000-000000000003';
 select is((select status from public.memberships where user_id='30000000-0000-4000-8000-000000000003'),'active','verified email activates invited membership');
 set local role service_role;
-select is(public.consume_invitation_rate_limit('40000000-0000-4000-8000-000000000004','10000000-0000-4000-8000-000000000001',10),true,'first invitation request is allowed');
+select is(public.consume_invitation_rate_limit(current_setting('test.institution_id')::uuid,'10000000-0000-4000-8000-000000000001',10),true,'first invitation request is allowed');
 select is((select count(*)::integer from generate_series(1,9) g where public.consume_invitation_rate_limit('40000000-0000-4000-8000-000000000004','10000000-0000-4000-8000-000000000001',10)),9,'requests up to the configured limit are allowed');
 select is(public.consume_invitation_rate_limit('40000000-0000-4000-8000-000000000004','10000000-0000-4000-8000-000000000001',10),false,'request above the configured limit is rejected');
 select * from finish();
