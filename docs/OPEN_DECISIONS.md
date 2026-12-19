@@ -32,3 +32,5 @@ These are intentionally visible rather than silently assumed. Resolve each befor
 - Real student data requires approved privacy/retention policy and tenant security tests.
 - Real RFID ingestion requires device credential provisioning, TLS validation and hardware tests.
 - Production deployment requires provider selection, budget and explicit owner approval.
+
+| D-21 | Repository visibility and source exposure | Current repository is public; private visibility is preferable if proprietary source or internal plans should not be public, but cannot prevent copying by authorised users | Owner decides before implementation begins |
