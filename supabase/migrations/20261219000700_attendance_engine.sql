@@ -173,9 +173,17 @@ begin
   if _event_type is null or _source is null or _event_type not in ('IN','OUT') or _source not in ('manual','rfid') then
     return jsonb_build_object('status','invalid_request');
   end if;
-  if _institution_id is null or _student_id is null or _class_id is null
-     or _idempotency_key is null or char_length(_idempotency_key) not between 8 and 128
-     or _idempotency_key !~ '^[A-Za-z0-9._:-]+ or jsonb_typeof(_metadata) <> 'object' then
+  if _institution_id is null
+     or _student_id is null
+     or _class_id is null
+     or _idempotency_key is null
+     or char_length(_idempotency_key) not between 8 and 128
+     or _idempotency_key !~ '^[A-Za-z0-9._:-]+$'
+     or (_source = 'manual' and _actor_user_id is null)
+     or (_source = 'rfid' and _device_id is null)
+     or (_source = 'manual' and _device_id is not null)
+     or _metadata is null
+     or jsonb_typeof(_metadata) <> 'object' then
     return jsonb_build_object('status','invalid_request');
   end if;
   if event_time < now() - interval '30 days' or event_time > now() + interval '5 minutes' then
