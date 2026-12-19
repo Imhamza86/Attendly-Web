@@ -10,6 +10,30 @@ const cors = {
 const respond = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
+const readLimitedBody = async (req: Request, maxBytes: number): Promise<string | null> => {
+  if (!req.body) return null;
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+};
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return respond(405, { error: "Method not allowed" });
@@ -43,14 +67,18 @@ Deno.serve(async (req: Request) => {
   if (claims.aal !== "aal2") return respond(403, { error: "Administrator MFA verification is required" });
 
   if (Number(req.headers.get("Content-Length") ?? "0") > 4096) return respond(413, { error: "Request body is too large" });
-  let body: { institutionId?: unknown; email?: unknown; role?: unknown };
+  let parsedBody: unknown;
   try {
-    const rawBody = await req.text();
-    if (rawBody.length > 4096) return respond(413, { error: "Request body is too large" });
-    body = JSON.parse(rawBody);
+    const rawBody = await readLimitedBody(req, 4096);
+    if (rawBody === null) return respond(413, { error: "Request body is too large" });
+    parsedBody = JSON.parse(rawBody);
   } catch {
     return respond(400, { error: "Invalid request body" });
   }
+  if (!parsedBody || typeof parsedBody !== "object" || Array.isArray(parsedBody)) {
+    return respond(400, { error: "Invalid request body" });
+  }
+  const body = parsedBody as { institutionId?: unknown; email?: unknown; role?: unknown };
 
   const institutionId = typeof body.institutionId === "string" ? body.institutionId : "";
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
