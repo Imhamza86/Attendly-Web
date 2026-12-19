@@ -36,13 +36,13 @@ export function StudentsPage(){
 
   async function createStudent(event:FormEvent<HTMLFormElement>){
     event.preventDefault();if(!supabase||!activeMembership||!user||!canWrite)return;
-    const form=new FormData(event.currentTarget);const studentNumber=String(form.get("student_number")??"").trim();const fullName=String(form.get("full_name")??"").trim();const classId=String(form.get("class_id")??"")||null;
+    const formElement=event.currentTarget;const form=new FormData(formElement);const studentNumber=String(form.get("student_number")??"").trim();const fullName=String(form.get("full_name")??"").trim();const classId=String(form.get("class_id")??"")||null;
     if(!studentNumber||!fullName){setError("Student name and student number are required.");return;}
     setSaving(true);setError("");
     const {error:insertError}=await supabase.from("students").insert({institution_id:activeMembership.institution_id,student_number:studentNumber,full_name:fullName,class_id:classId,created_by:user.id});
     setSaving(false);
     if(insertError){setError(insertError.code==="23505"?"That student number already exists in this institution.":"Student could not be created. Check the details and your permissions.");return;}
-    setShowForm(false);event.currentTarget.reset();await loadRecords();
+    setShowForm(false);formElement.reset();await loadRecords();
   }
 
   async function toggleStatus(student:StudentRow){
