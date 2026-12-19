@@ -9,7 +9,7 @@
 - Branch: main
 - Product, architecture and security baseline: documented in Phase 0.
 - Hosting/deployment: not selected or authorised.
-- README: added in Phase 1 with project overview, setup, scripts, architecture, security, roadmap and contribution guidance.
+- README: expanded with project badges, icon-led navigation, setup, architecture, security, delivery status and a proposed enterprise-governance improvements list.
 
 ## Phase 0 — completed
 
@@ -40,11 +40,13 @@
 - Search-dialog navigation preview.
 - TypeScript, ESLint and Vitest tooling.
 - GitHub Actions quality workflow.
+- CI run #8 passed on commit `331dfaa9b056fc954e816e39d3b56e47848a0eda`: dependency install, TypeScript, ESLint, unit tests and production build all succeeded ([run details](https://github.com/Imhamza86/Attendly-Web/actions/runs/50485702769)).
+- Corrected accessible names on navigation landmarks and added explicit Testing Library cleanup between tests.
 - Project README and .env.example.
 
 ## Not yet complete
 
-- Dependency installation and local execution verification in a Node environment.
+- Local developer-machine execution has not yet been independently verified.
 - Browser visual QA at 390×844, 768×1024 and 1440×900.
 - Theme switching UI and full contrast verification.
 - Complete module workflows and pages.
@@ -56,6 +58,6 @@
 
 ## Phase 1 gate
 
-The GitHub repository contains the implementation scaffold and CI workflow. The gate is not marked passed until dependency installation, typecheck, lint, tests and production build succeed in CI, and responsive visual review is completed at the documented target viewports.
+The latest GitHub Actions run is green: dependency installation, TypeScript, ESLint, unit tests and production build succeeded. The Phase 1 gate remains open until responsive visual review is completed at 390×844, 768×1024, 1440×900, plus 320 CSS px reflow and 200% zoom. Theme switching and full contrast verification also remain outstanding.
 
 No backend provider or hosting account has been provisioned. No real student data or credentials are included.
