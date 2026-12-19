@@ -10,6 +10,7 @@ create table if not exists public.rfid_credential_rate_limits (
 alter table public.rfid_credential_rate_limits enable row level security;
 revoke all on public.rfid_credential_rate_limits from public, anon, authenticated;
 grant all on public.rfid_credential_rate_limits to service_role;
+create index if not exists rfid_credential_rate_limits_window_idx on public.rfid_credential_rate_limits(window_start);
 
 create or replace function public.consume_rfid_credential_rate_limit(
   _institution_id uuid,
@@ -27,6 +28,7 @@ begin
   if _institution_id is null or _actor_user_id is null or _limit is null or _limit < 1 or _limit > 100 then
     return false;
   end if;
+  delete from public.rfid_credential_rate_limits where window_start < current_window - interval '48 hours';
   insert into public.rfid_credential_rate_limits as limits(institution_id, actor_user_id, window_start, request_count)
   values (_institution_id, _actor_user_id, current_window, 1)
   on conflict (institution_id, actor_user_id, window_start)
