@@ -19,7 +19,7 @@ A modern attendance operations workspace for educational institutions — design
 ---
 
 > [!IMPORTANT]
-> **Current status: Phase 3 — core records in implementation.** The Phase 2 identity and authorization foundation is implemented in code and covered by PR CI. Phase 3 database work is being added and has not yet passed its own CI gate. The hosted development database has not been migrated; no live student records, RFID ingestion or production attendance workflows are available. Do not enter real student information.
+> **Current status: Phase 3 — core records in implementation.** The Phase 2 identity foundation and Phase 3 core-record schema are implemented and CI-tested. Students and Classes workspaces are merged; faculty assignment management is in progress. The hosted development database has not been migrated; no live student records, RFID ingestion or production attendance workflows are available. Do not enter real student information.
 
 ## ✦ What is Attendly?
 
@@ -52,9 +52,9 @@ These are product capabilities in the roadmap. A navigation item or preview scre
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Product, design, architecture, security and delivery documentation | Baseline committed |
-| 1 | Frontend foundation, design tokens, responsive shell and CI | Implemented; main CI re-verification pending |
+| 1 | Frontend foundation, design tokens, responsive shell and CI | Implemented; main CI run #38 passed |
 | 2 | Identity, institutions, memberships and authorization | Implemented in code; hosted migration and live verification pending |
-| 3 | Students, classes, faculty and RFID credentials | In progress; migration and pgTAP tests under review |
+| 3 | Students, classes, faculty and RFID credentials | Schema and Students/Classes screens merged and CI-tested; faculty assignment UI in progress |
 | 4 | Attendance engine, event integrity and adjustments | Not started |
 | 5 | Reader/device integration and hardware verification | Not started |
 | 6 | Reports, exports, settings and operations | Not started |
