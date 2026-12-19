@@ -43,6 +43,6 @@ describe("student CSV preview",()=>{
   it("enforces the 500-row limit",()=>{
     const rows=Array.from({length:501},(_,i)=>"CS"+i+",Student "+i).join("\n");
     const result=previewStudentCsv("student_number,full_name\n"+rows,[],[]);
-    expect(result.error).toMatch(/500-row limit/i);
+    expect(result.error).toMatch(/500-row import limit/i);
   });
 });
