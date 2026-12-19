@@ -14,6 +14,7 @@ export function RfidCredentialManager({student,onClose}:{student:StudentRef;onCl
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
+  const institutionId=activeMembership?.institution_id;
 
   async function loadCredentials(){
     if(!supabase||!activeMembership){setLoading(false);return;}
@@ -23,7 +24,7 @@ export function RfidCredentialManager({student,onClose}:{student:StudentRef;onCl
     else setCredentials((data?.credentials??[]) as Credential[]);
     setLoading(false);
   }
-  useEffect(()=>{let alive=true;const run=async()=>{if(!supabase||!activeMembership){setLoading(false);return;}const {data,error:invokeError}=await supabase.functions.invoke("manage-rfid-credential",{body:{action:"list",institutionId:activeMembership.institution_id,studentId:student.id}});if(!alive)return;if(invokeError||data?.error){setError(typeof data?.error==="string"?data.error:"RFID management service is not deployed or configured yet.");setCredentials([]);}else setCredentials((data?.credentials??[]) as Credential[]);setLoading(false);};void run();return()=>{alive=false;};},[activeMembership?.institution_id,student.id]);
+  useEffect(()=>{let alive=true;const run=async()=>{if(!supabase||!institutionId){setLoading(false);return;}const {data,error:invokeError}=await supabase.functions.invoke("manage-rfid-credential",{body:{action:"list",institutionId,studentId:student.id}});if(!alive)return;if(invokeError||data?.error){setError(typeof data?.error==="string"?data.error:"RFID management service is not deployed or configured yet.");setCredentials([]);}else setCredentials((data?.credentials??[]) as Credential[]);setLoading(false);};void run();return()=>{alive=false;};},[institutionId,student.id]);
 
   async function issueCredential(event:FormEvent<HTMLFormElement>){
     event.preventDefault();if(!supabase||!activeMembership||!uid.trim())return;
