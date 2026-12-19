@@ -31,7 +31,7 @@ Deno.serve(async (req: Request) => {
   const token = authorization.replace(/^Bearer\s+/i, "");
   const { data: { user }, error: userError } = await caller.auth.getUser(token);
   if (userError || !user) return respond(401, { error: "Invalid session" });
-  const jwtParts = authorization.replace(/^Bearer\s+/i, "").split(".");
+  const jwtParts = token.split(".");
   if (jwtParts.length !== 3) return respond(401, { error: "Invalid session claims" });
   let claims: { aal?: string };
   try {
