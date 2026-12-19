@@ -1,5 +1,6 @@
 import {useEffect,useState} from "react";
 import {NavLink,Outlet} from "react-router-dom";
+import {useAuth} from "../lib/auth/AuthProvider";
 import {Activity,Bell,BookOpen,CalendarDays,ChevronDown,Command,LayoutDashboard,Menu,Monitor,Moon,Search,Settings2,ShieldCheck,Sun,Users,X} from "lucide-react";
 
 const items=[{label:"Overview",to:"/",icon:LayoutDashboard,end:true},{label:"Attendance",to:"/attendance",icon:CalendarDays},{label:"Students",to:"/students",icon:Users},{label:"Classes & sessions",to:"/classes",icon:BookOpen},{label:"Devices",to:"/devices",icon:Monitor},{label:"Reports",to:"/reports",icon:Activity}];
@@ -17,6 +18,11 @@ export function AppShell(){
   const [open,setOpen]=useState(false);
   const [search,setSearch]=useState(false);
   const [theme,setTheme]=useState<"light"|"dark">(getInitialTheme);
+  const {isConfigured,user,memberships,activeMembership,setActiveInstitution,signOut}=useAuth();
+  const workspaceName=activeMembership?.institutions?.name??"Northstar Institute";
+  const accountLabel=user?.email??"Alex Morgan";
+  const roleLabel=activeMembership?.role??"Demo administrator";
+  const switchInstitution=()=>{if(memberships.length>1&&activeMembership){const index=memberships.findIndex(item=>item.institution_id===activeMembership.institution_id);setActiveInstitution(memberships[(index+1)%memberships.length].institution_id);}};
 
   useEffect(()=>{
     document.documentElement.dataset.theme=theme;
@@ -43,12 +49,12 @@ export function AppShell(){
     {open&&<button className="mobile-scrim" aria-label="Close navigation" onClick={()=>setOpen(false)}/>}
     <aside className={open?"sidebar sidebar--open":"sidebar"} aria-label="Workspace sidebar">
       <div className="brand-lockup"><div className="brand-mark" aria-hidden="true">a.</div><div><b className="brand-name">attendly</b><small className="brand-caption">ATTENDANCE OPERATIONS</small></div><button className="icon-button sidebar-close" aria-label="Close navigation" onClick={()=>setOpen(false)}><X size={18}/></button></div>
-      <div className="workspace-switcher"><div className="workspace-avatar">N</div><div className="workspace-copy"><strong>Northstar Institute</strong><span>Demo workspace</span></div><ChevronDown size={16}/></div>
+      <button className="workspace-switcher" type="button" onClick={switchInstitution} aria-label={memberships.length>1?"Switch institution":`Current institution: ${workspaceName}`}><div className="workspace-avatar">{workspaceName.slice(0,1).toUpperCase()}</div><div className="workspace-copy"><strong>{workspaceName}</strong><span>{isConfigured?roleLabel:"Demo workspace"}</span></div>{memberships.length>1&&<ChevronDown size={16}/>}</button>
       <div className="nav-label">WORKSPACE</div>
       <nav className="primary-nav" aria-label="Main navigation">{items.map(({label,to,icon:Icon,end})=><NavLink key={to} to={to} end={end} onClick={()=>setOpen(false)} className={({isActive})=>isActive?"nav-link nav-link--active":"nav-link"}><Icon size={18}/><span>{label}</span>{label==="Attendance"&&<span className="nav-count">12</span>}</NavLink>)}</nav>
       <div className="nav-label nav-label--spaced">MANAGE</div>
       <nav className="primary-nav" aria-label="Management navigation"><NavLink to="/team" onClick={()=>setOpen(false)} className={({isActive})=>isActive?"nav-link nav-link--active":"nav-link"}><ShieldCheck size={18}/>Team &amp; roles</NavLink><NavLink to="/settings" onClick={()=>setOpen(false)} className={({isActive})=>isActive?"nav-link nav-link--active":"nav-link"}><Settings2 size={18}/>Settings</NavLink></nav>
-      <div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><Command size={16}/></div><strong>Need a shortcut?</strong><span>Search your workspace to jump to a task.</span><button onClick={()=>setSearch(true)}>Open search <span>⌘ K</span></button></div><div className="profile-row"><div className="profile-avatar">AD</div><div className="profile-copy"><strong>Alex Morgan</strong><span>Demo administrator</span></div><button className="icon-button" aria-label="Account options"><ChevronDown size={17}/></button></div></div>
+      <div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><Command size={16}/></div><strong>Need a shortcut?</strong><span>Search your workspace to jump to a task.</span><button onClick={()=>setSearch(true)}>Open search <span>⌘ K</span></button></div><div className="profile-row"><div className="profile-avatar">{accountLabel.slice(0,2).toUpperCase()}</div><div className="profile-copy"><strong>{accountLabel}</strong><span>{roleLabel}</span></div>{isConfigured&&<button className="icon-button" aria-label="Sign out" title="Sign out" onClick={()=>void signOut()}><ChevronDown size={17}/></button>}</div></div>
     </aside>
     <div className="main-column">
       <header className="topbar"><div className="topbar-left"><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={()=>setOpen(true)}><Menu size={20}/></button><div className="breadcrumb"><span>Workspace</span><span>/</span><strong>Overview</strong></div></div><div className="topbar-actions"><button className="search-trigger" onClick={()=>setSearch(true)} aria-label="Search workspace (Control or Command plus K)"><Search size={16}/><span>Search anything...</span><kbd>⌘ K</kbd></button><button className="icon-button theme-toggle" aria-label={theme==="light"?"Switch to dark theme":"Switch to light theme"} title={theme==="light"?"Switch to dark theme":"Switch to light theme"} onClick={()=>setTheme(value=>value==="light"?"dark":"light")}>{theme==="light"?<Moon size={18}/>:<Sun size={18}/>}</button><button className="icon-button notification-button" aria-label="Notifications"><Bell size={19}/><i/></button><div className="topbar-date">SAT, 19 DEC</div></div></header>
