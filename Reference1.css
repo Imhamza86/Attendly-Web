@@ -1,0 +1,53 @@
+/* Overview color palette, measured on demo.codeandchill.store by sitepeel.dev */
+/* Tailwind v4: add to your main CSS file, then use bg-primary, text-on-surface, bg-primary-100 */
+@theme {
+  --color-background: #DFE5EC;
+  --color-on-surface: #111316;
+  --color-on-surface-variant: #33383E;
+  --color-on-surface-muted: #5C636A;
+  --color-surface-container-low: #C7E8CD;
+  --color-surface-container: #E9EDF1;
+  --color-surface-container-high: #F3F5F7;
+  --color-surface-container-highest: #FFFFFF;
+  --color-overlay: #1113160E;
+  --color-overlay-strong: #FFFFFF1F;
+  --color-outline: #11131614;
+  --color-outline-variant: #FFFFFF;
+  --color-primary: #2C4FF0;
+  --color-on-primary: #FFFFFF;
+  --color-secondary: #FF5C3D;
+  --color-tertiary: #CAD3EC;
+  --color-primary-50: #F3F7FF;
+  --color-primary-100: #E4ECFF;
+  --color-primary-200: #CCDBFF;
+  --color-primary-300: #ABC4FF;
+  --color-primary-400: #7EA2FF;
+  --color-primary-500: #5C85FF;
+  --color-primary-600: #3D67FF;
+  --color-primary-700: #2C4FF0;
+  --color-primary-800: #2442C1;
+  --color-primary-900: #213A93;
+  --color-primary-950: #112056;
+  --color-secondary-50: #FFF4F1;
+  --color-secondary-100: #FFE2DB;
+  --color-secondary-200: #FFC6B9;
+  --color-secondary-300: #FF9E89;
+  --color-secondary-400: #FF5C3D;
+  --color-secondary-500: #EC3000;
+  --color-secondary-600: #C82700;
+  --color-secondary-700: #AA1F00;
+  --color-secondary-800: #901900;
+  --color-secondary-900: #7B1400;
+  --color-secondary-950: #4C0800;
+  --color-tertiary-50: #F4F7FD;
+  --color-tertiary-100: #E3E8F6;
+  --color-tertiary-200: #CAD3EC;
+  --color-tertiary-300: #ACBBE5;
+  --color-tertiary-400: #859ADC;
+  --color-tertiary-500: #6C82C7;
+  --color-tertiary-600: #586CAF;
+  --color-tertiary-700: #475A9B;
+  --color-tertiary-800: #384989;
+  --color-tertiary-900: #313E6E;
+  --color-tertiary-950: #1C2441;
+}
