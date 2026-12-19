@@ -190,19 +190,28 @@ alter table public.rfid_credentials enable row level security;
 
 revoke all on public.classes, public.students, public.faculty_class_assignments, public.rfid_credentials
   from public, anon, authenticated;
-grant select, insert, update on public.classes to authenticated;
-grant select, insert, update on public.students to authenticated;
+grant select on public.classes to authenticated;
+grant insert (institution_id, name, division, academic_year) on public.classes to authenticated;
+grant update (name, division, academic_year, status) on public.classes to authenticated;
+grant select on public.students to authenticated;
+grant insert (institution_id, student_number, full_name, class_id, created_by) on public.students to authenticated;
+grant update (student_number, full_name, class_id, status, archived_at) on public.students to authenticated;
 grant select on public.faculty_class_assignments to authenticated;
-grant insert, update on public.faculty_class_assignments to authenticated;
+grant insert (institution_id, class_id, user_id, valid_from, valid_to, created_by) on public.faculty_class_assignments to authenticated;
+grant update (valid_to) on public.faculty_class_assignments to authenticated;
 -- RFID credential rows are deliberately service-role-only. Do not grant client access.
 
 drop policy if exists classes_read_scoped on public.classes;
 create policy classes_read_scoped on public.classes
 for select to authenticated
 using (public.has_class_access(institution_id, id));
-drop policy if exists classes_manage_admin on public.classes;
-create policy classes_manage_admin on public.classes
-for all to authenticated
+drop policy if exists classes_insert_admin on public.classes;
+create policy classes_insert_admin on public.classes
+for insert to authenticated
+with check (public.can_manage_core_records(institution_id));
+drop policy if exists classes_update_admin on public.classes;
+create policy classes_update_admin on public.classes
+for update to authenticated
 using (public.can_manage_core_records(institution_id))
 with check (public.can_manage_core_records(institution_id));
 
@@ -214,9 +223,16 @@ using (
   or (class_id is not null and public.has_class_access(institution_id, class_id)
       and public.has_institution_role(institution_id, array['faculty']))
 );
-drop policy if exists students_manage_admin on public.students;
-create policy students_manage_admin on public.students
-for all to authenticated
+drop policy if exists students_insert_admin on public.students;
+create policy students_insert_admin on public.students
+for insert to authenticated
+with check (
+  public.can_manage_core_records(institution_id)
+  and created_by = (select auth.uid())
+);
+drop policy if exists students_update_admin on public.students;
+create policy students_update_admin on public.students
+for update to authenticated
 using (public.can_manage_core_records(institution_id))
 with check (public.can_manage_core_records(institution_id));
 
@@ -227,9 +243,16 @@ using (
   user_id = (select auth.uid())
   or public.can_manage_core_records(institution_id)
 );
-drop policy if exists faculty_assignments_manage_admin on public.faculty_class_assignments;
-create policy faculty_assignments_manage_admin on public.faculty_class_assignments
-for all to authenticated
+drop policy if exists faculty_assignments_insert_admin on public.faculty_class_assignments;
+create policy faculty_assignments_insert_admin on public.faculty_class_assignments
+for insert to authenticated
+with check (
+  public.can_manage_core_records(institution_id)
+  and created_by = (select auth.uid())
+);
+drop policy if exists faculty_assignments_update_admin on public.faculty_class_assignments;
+create policy faculty_assignments_update_admin on public.faculty_class_assignments
+for update to authenticated
 using (public.can_manage_core_records(institution_id))
 with check (public.can_manage_core_records(institution_id));
 
