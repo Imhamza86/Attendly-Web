@@ -12,10 +12,16 @@ This is the documentation home for the Attendly Web application. It is intention
 ## Engineering
 - [Architecture](ARCHITECTURE.md)
 - [Architecture decision record: proposed stack](decisions/0001-platform-architecture.md)
+- [Design/reference component policy](decisions/0002-reference-and-component-policy.md)
+- [Attendance event integrity decision](decisions/0003-attendance-event-integrity.md)
 - [Data model](DATA_MODEL.md)
+- [Role and permission matrix](PERMISSIONS.md)
+- [Domain glossary](GLOSSARY.md)
 - [API contract](API_CONTRACT.md)
 - [RFID device protocol](RFID_PROTOCOL.md)
 - [Environment and configuration](ENVIRONMENT.md)
+- [Deployment plan](DEPLOYMENT.md)
+- [External references](REFERENCES.md)
 
 ## Security and privacy
 - [Security standard](SECURITY.md)
