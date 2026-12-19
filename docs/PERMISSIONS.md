@@ -20,8 +20,9 @@ Legend: **Yes** = permitted within institution/resource scope; **Scoped** = assi
 | Capability | Owner | Admin | Faculty | Operator | Auditor |
 |---|---:|---:|---:|---:|---:|
 | View overview | Yes | Yes | Scoped | Scoped | Scoped |
-| View students | Yes | Yes | Scoped | Minimal lookup only | Scoped |
+| View students | Yes | Yes | Scoped | No (minimal lookup API pending) | Scoped |
 | Create/edit/archive students | Yes | Yes | No | No | No |
+| Create/archive classes and manage faculty assignments | Yes | Yes | No | No | No |
 | Assign/revoke RFID card | Yes | Yes | No | No | No |
 | View attendance | Yes | Yes | Scoped | Operational minimal | Scoped |
 | Manual attendance correction | Yes | Yes | Request | No | No |
@@ -45,7 +46,8 @@ Legend: **Yes** = permitted within institution/resource scope; **Scoped** = assi
 - An administrator cannot promote themselves to owner.
 - Owner transfer must be explicit, re-authenticated, audited and followed by session/role review.
 - Faculty queries must enforce assigned class IDs in the database/API, not merely filter in the browser.
-- Operator card lookup must return the minimum information needed for attendance operations.
+- Operator card lookup must return the minimum information needed for attendance operations; this endpoint is not implemented, so operators currently have no student-table read access.
+- Faculty assignment management is owner/admin-only and requires AAL2; faculty can read only classes and students covered by active assignments.
 - Auditor is read-only; no mutation or export by default unless explicitly granted.
 - Export permissions are narrower than ordinary read access where bulk extraction increases risk.
 - Removed/suspended members must lose access promptly; test active-session revocation and RLS policy behaviour.
