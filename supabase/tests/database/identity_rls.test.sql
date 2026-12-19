@@ -9,4 +9,5 @@ select throws_ok($$select public.create_institution_with_owner('Bad Slug','Bad S
 select set_config('test.institution_id',(select id::text from public.institutions where slug='northstar-test'),true);select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',true);select set_config('request.jwt.claims','{"sub":"20000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1","app_metadata":{}}',true);
 select is((select count(*)::integer from public.institutions),0,'cross-tenant institution invisible');
 select throws_ok($$insert into public.memberships(institution_id,user_id,role,created_by) values(current_setting('test.institution_id')::uuid,'20000000-0000-4000-8000-000000000002','owner',auth.uid())$$,'42501',null,'user cannot self-assign owner');
-set local role anon;select is((select count(*)::integer from public.institutions),0,'anonymous cannot read tenant data');select * from finish();rollback;
+select is(has_table_privilege('anon','public.institutions','SELECT'),false,'anonymous role has no SELECT grant');
+select * from finish();rollback;
