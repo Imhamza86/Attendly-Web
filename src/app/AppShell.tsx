@@ -1,5 +1,60 @@
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import {NavLink,Outlet} from "react-router-dom";
-import {Activity,Bell,BookOpen,CalendarDays,ChevronDown,Command,LayoutDashboard,Menu,Monitor,Search,Settings2,ShieldCheck,Users,X} from "lucide-react";
+import {Activity,Bell,BookOpen,CalendarDays,ChevronDown,Command,LayoutDashboard,Menu,Monitor,Moon,Search,Settings2,ShieldCheck,Sun,Users,X} from "lucide-react";
+
 const items=[{label:"Overview",to:"/",icon:LayoutDashboard,end:true},{label:"Attendance",to:"/attendance",icon:CalendarDays},{label:"Students",to:"/students",icon:Users},{label:"Classes & sessions",to:"/classes",icon:BookOpen},{label:"Devices",to:"/devices",icon:Monitor},{label:"Reports",to:"/reports",icon:Activity}];
-export function AppShell(){const [open,setOpen]=useState(false);const [search,setSearch]=useState(false);return <div className="app-frame"><a className="skip-link" href="#main-content">Skip to main content</a>{open&&<button className="mobile-scrim" aria-label="Close navigation" onClick={()=>setOpen(false)}/>}<aside className={open?"sidebar sidebar--open":"sidebar"} aria-label="Main navigation"><div className="brand-lockup"><div className="brand-mark" aria-hidden="true">a.</div><div><b className="brand-name">attendly</b><small className="brand-caption">ATTENDANCE OPERATIONS</small></div><button className="icon-button sidebar-close" aria-label="Close navigation" onClick={()=>setOpen(false)}><X size={18}/></button></div><div className="workspace-switcher"><div className="workspace-avatar">N</div><div className="workspace-copy"><strong>Northstar Institute</strong><span>Demo workspace</span></div><ChevronDown size={16}/></div><div className="nav-label">WORKSPACE</div><nav className="primary-nav" aria-label="Main navigation">{items.map(({label,to,icon:Icon,end})=><NavLink key={to} to={to} end={end} onClick={()=>setOpen(false)} className={({isActive})=>isActive?"nav-link nav-link--active":"nav-link"}><Icon size={18}/><span>{label}</span>{label==="Attendance"&&<span className="nav-count">12</span>}</NavLink>)}</nav><div className="nav-label nav-label--spaced">MANAGE</div><nav className="primary-nav" aria-label="Management navigation"><NavLink to="/team" className={({isActive})=>isActive?"nav-link nav-link--active":"nav-link"}><ShieldCheck size={18}/>Team & roles</NavLink><NavLink to="/settings" className={({isActive})=>isActive?"nav-link nav-link--active":"nav-link"}><Settings2 size={18}/>Settings</NavLink></nav><div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><Command size={16}/></div><strong>Need a shortcut?</strong><span>Search your workspace to jump to a task.</span><button onClick={()=>setSearch(true)}>Open search <span>⌘ K</span></button></div><div className="profile-row"><div className="profile-avatar">AD</div><div className="profile-copy"><strong>Alex Morgan</strong><span>Demo administrator</span></div><button className="icon-button" aria-label="Account options"><ChevronDown size={17}/></button></div></div></aside><div className="main-column"><header className="topbar"><div className="topbar-left"><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={()=>setOpen(true)}><Menu size={20}/></button><div className="breadcrumb"><span>Workspace</span><span>/</span><strong>Overview</strong></div></div><div className="topbar-actions"><button className="search-trigger" onClick={()=>setSearch(true)}><Search size={16}/><span>Search anything...</span><kbd>⌘ K</kbd></button><button className="icon-button notification-button" aria-label="Notifications"><Bell size={19}/><i/></button><div className="topbar-date">THU, 19 DEC</div></div></header><main id="main-content" className="page-content"><Outlet/></main><footer className="app-footer"><span>Attendly workspace</span><span>Phase 1 preview · Synthetic data only</span></footer></div>{search&&<div className="dialog-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setSearch(false);}}><section className="search-dialog" role="dialog" aria-modal="true" aria-labelledby="search-title"><div className="search-dialog-input"><Search size={19}/><label className="sr-only" htmlFor="workspace-search">Search workspace</label><input id="workspace-search" autoFocus placeholder="Search pages and workspace..." onKeyDown={e=>{if(e.key==="Escape")setSearch(false);}}/><button className="icon-button" aria-label="Close search" onClick={()=>setSearch(false)}><X size={18}/></button></div><h2 id="search-title">Quick navigation</h2><div className="search-options">{items.map(item=><NavLink key={item.to} to={item.to} onClick={()=>setSearch(false)}><item.icon size={17}/>{item.label}<span>↵</span></NavLink>)}</div><p>Navigation preview only. Workspace-wide results arrive with connected data.</p></section></div>}</div>}
+
+function getInitialTheme(): "light"|"dark" {
+  if(typeof window==="undefined") return "light";
+  try {
+    const saved=window.localStorage.getItem("attendly-theme");
+    if(saved==="light"||saved==="dark") return saved;
+  } catch { /* Storage may be unavailable; fall back to the system preference. */ }
+  return window.matchMedia?.("(prefers-color-scheme: dark)").matches?"dark":"light";
+}
+
+export function AppShell(){
+  const [open,setOpen]=useState(false);
+  const [search,setSearch]=useState(false);
+  const [theme,setTheme]=useState<"light"|"dark">(getInitialTheme);
+
+  useEffect(()=>{
+    document.documentElement.dataset.theme=theme;
+    try { window.localStorage.setItem("attendly-theme",theme); } catch { /* Theme still works for this session. */ }
+  },[theme]);
+
+  useEffect(()=>{
+    const onKeyDown=(event:KeyboardEvent)=>{
+      if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="k"){
+        event.preventDefault();
+        setSearch(value=>!value);
+      }
+      if(event.key==="Escape"){
+        setSearch(false);
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown",onKeyDown);
+    return ()=>window.removeEventListener("keydown",onKeyDown);
+  },[]);
+
+  return <div className="app-frame">
+    <a className="skip-link" href="#main-content">Skip to main content</a>
+    {open&&<button className="mobile-scrim" aria-label="Close navigation" onClick={()=>setOpen(false)}/>}
+    <aside className={open?"sidebar sidebar--open":"sidebar"} aria-label="Workspace sidebar">
+      <div className="brand-lockup"><div className="brand-mark" aria-hidden="true">a.</div><div><b className="brand-name">attendly</b><small className="brand-caption">ATTENDANCE OPERATIONS</small></div><button className="icon-button sidebar-close" aria-label="Close navigation" onClick={()=>setOpen(false)}><X size={18}/></button></div>
+      <div className="workspace-switcher"><div className="workspace-avatar">N</div><div className="workspace-copy"><strong>Northstar Institute</strong><span>Demo workspace</span></div><ChevronDown size={16}/></div>
+      <div className="nav-label">WORKSPACE</div>
+      <nav className="primary-nav" aria-label="Main navigation">{items.map(({label,to,icon:Icon,end})=><NavLink key={to} to={to} end={end} onClick={()=>setOpen(false)} className={({isActive})=>isActive?"nav-link nav-link--active":"nav-link"}><Icon size={18}/><span>{label}</span>{label==="Attendance"&&<span className="nav-count">12</span>}</NavLink>)}</nav>
+      <div className="nav-label nav-label--spaced">MANAGE</div>
+      <nav className="primary-nav" aria-label="Management navigation"><NavLink to="/team" onClick={()=>setOpen(false)} className={({isActive})=>isActive?"nav-link nav-link--active":"nav-link"}><ShieldCheck size={18}/>Team &amp; roles</NavLink><NavLink to="/settings" onClick={()=>setOpen(false)} className={({isActive})=>isActive?"nav-link nav-link--active":"nav-link"}><Settings2 size={18}/>Settings</NavLink></nav>
+      <div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><Command size={16}/></div><strong>Need a shortcut?</strong><span>Search your workspace to jump to a task.</span><button onClick={()=>setSearch(true)}>Open search <span>⌘ K</span></button></div><div className="profile-row"><div className="profile-avatar">AD</div><div className="profile-copy"><strong>Alex Morgan</strong><span>Demo administrator</span></div><button className="icon-button" aria-label="Account options"><ChevronDown size={17}/></button></div></div>
+    </aside>
+    <div className="main-column">
+      <header className="topbar"><div className="topbar-left"><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={()=>setOpen(true)}><Menu size={20}/></button><div className="breadcrumb"><span>Workspace</span><span>/</span><strong>Overview</strong></div></div><div className="topbar-actions"><button className="search-trigger" onClick={()=>setSearch(true)} aria-label="Search workspace (Control or Command plus K)"><Search size={16}/><span>Search anything...</span><kbd>⌘ K</kbd></button><button className="icon-button theme-toggle" aria-label={theme==="light"?"Switch to dark theme":"Switch to light theme"} title={theme==="light"?"Switch to dark theme":"Switch to light theme"} onClick={()=>setTheme(value=>value==="light"?"dark":"light")}>{theme==="light"?<Moon size={18}/>:<Sun size={18}/>}</button><button className="icon-button notification-button" aria-label="Notifications"><Bell size={19}/><i/></button><div className="topbar-date">SAT, 19 DEC</div></div></header>
+      <main id="main-content" className="page-content" tabIndex={-1}><Outlet/></main>
+      <footer className="app-footer"><span>Attendly workspace</span><span>Phase 1 preview · Synthetic data only</span></footer>
+    </div>
+    {search&&<div className="dialog-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)setSearch(false);}}><section className="search-dialog" role="dialog" aria-modal="true" aria-labelledby="search-title" onKeyDown={event=>{if(event.key==="Escape")setSearch(false);}}><div className="search-dialog-input"><Search size={19}/><label className="sr-only" htmlFor="workspace-search">Search workspace</label><input id="workspace-search" autoFocus placeholder="Search pages and workspace..." onKeyDown={event=>{if(event.key==="Escape")setSearch(false);}}/><button className="icon-button" aria-label="Close search" onClick={()=>setSearch(false)}><X size={18}/></button></div><h2 id="search-title">Quick navigation</h2><div className="search-options">{items.map(item=><NavLink key={item.to} to={item.to} onClick={()=>setSearch(false)}><item.icon size={17}/>{item.label}<span>↵</span></NavLink>)}</div><p>Navigation preview only. Workspace-wide results arrive with connected data.</p></section></div>}
+  </div>;
+}
