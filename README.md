@@ -1,116 +1,127 @@
+<div align="center">
+
 # Attendly
 
-**Attendance operations that are clear, accountable and connected to the classroom.**
+### Attendance, made accountable.
 
-Attendly is a role-aware attendance management platform for educational institutions. It is designed around trustworthy attendance records, clear operational workflows, auditable changes and secure institution-level boundaries.
+A modern attendance operations workspace for educational institutions — designed for clarity, reliable records, and secure workflows from the first scan to the final report.
 
-> **Current delivery status — Phase 1:** The repository now contains the frontend engineering foundation and a workspace preview using synthetic demonstration data. Authentication, database access, RFID ingestion, live device status, exports and production deployment are not connected.
+[![Attendly CI](https://github.com/Imhamza86/Attendly-Web/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Imhamza86/Attendly-Web/actions/workflows/ci.yml)
+[![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-5-646cff?logo=vite&logoColor=white)](https://vite.dev/)
+[![Licence](https://img.shields.io/badge/licence-not%20selected-lightgrey)](#-licence)
 
-[Product requirements](PRODUCT.md) · [Design system](DESIGN.md) · [Documentation index](docs/INDEX.md) · [Project status](docs/PROJECT_STATUS.md) · [Security policy](SECURITY.md)
+[**Explore documentation**](docs/INDEX.md) · [Product brief](PRODUCT.md) · [Design system](DESIGN.md) · [Roadmap](docs/ROADMAP.md) · [Security](SECURITY.md)
 
-## Contents
+</div>
 
-- Product overview
-- Current implementation
-- Technology
-- Getting started
-- Scripts
-- Repository structure
-- Architecture and security
-- Engineering standards
-- Roadmap
-- Contributing
-- Security reporting
-- Licence
+---
 
-## Product overview
+> [!IMPORTANT]
+> **Current status: Phase 1 — engineering foundation.** Attendly currently contains a frontend workspace preview powered by synthetic demonstration data. It is not connected to a production identity provider, database, RFID reader, or live attendance service. Do not use it to record real attendance or enter personal student information.
 
-Attendly brings institutional attendance workflows into one operational workspace:
+## ✦ What is Attendly?
 
-- Attendance overview and daily registers.
-- Student records and RFID credential lifecycle.
-- Classes, sessions and faculty assignments.
-- Attendance history, exceptions and auditable adjustments.
-- RFID reader registry, diagnostics and device lifecycle.
-- Scoped reporting and exports.
-- Institution membership, roles, settings and audit history.
+Attendly is being built as an institution-focused attendance management platform. It brings everyday attendance operations into one clear workspace, while keeping identity, permissions, event integrity, privacy, and auditability behind explicit engineering rules.
 
-The intended role model includes institution owners, administrators, faculty, attendance operators and read-only auditors. Permissions must be enforced by trusted server and database policies. Hiding a button or route is never an authorisation boundary.
+| Workspace | Intended capabilities |
+|---|---|
+| ◫ Overview | Attendance summaries, operational signals, exceptions and reader health |
+| ◷ Attendance | Daily registers, event history, filters and auditable adjustments |
+| ♙ Students | Student records and RFID credential lifecycle |
+| ▦ Classes & sessions | Class structure, divisions, schedules and faculty assignments |
+| ◉ Devices | Reader registry, diagnostics and credential lifecycle |
+| ◱ Reports | Scoped summaries, reconciliation and controlled exports |
+| ⛨ Team & roles | Institution membership, invitations and role-scoped access |
+| ⚙ Settings | Institution, attendance, appearance and security preferences |
 
-### Product principles
+These are product capabilities in the roadmap. A navigation item or preview screen does not mean its underlying production workflow is implemented.
 
-1. **Truth over theatre:** sample values and simulated states are never represented as live.
-2. **Server decides:** identity, permissions, timestamps and attendance transitions are enforced outside the browser.
-3. **Traceable records:** accepted events are append-only; corrections are explicit, attributable adjustments.
-4. **Graceful failure:** uncertain network outcomes are not reported as success.
-5. **Accessible by default:** keyboard, touch, assistive technology and reduced-motion support are first-class.
-6. **Maintainable by design:** documented decisions, automated checks and reviewable changes.
+## ✨ Product principles
 
-## Current implementation
+- **Truth over theatre** — sample values are visibly marked; simulated states are never presented as live.
+- **Server decides** — the browser never gets to grant itself access or authoritatively accept an attendance event.
+- **Traceable by design** — accepted events are append-only; corrections are separate, attributable records.
+- **Secure institution boundaries** — tenant isolation and permissions must be enforced server-side and at the database layer.
+- **Accessible by default** — keyboard use, clear focus, responsive layouts and reduced-motion preferences matter.
+- **Operational resilience** — retries, duplicate requests, device revocation, backups and incident response are designed rather than improvised.
 
-### Phase 1 foundation
+## 🧭 Delivery status
 
-- React, TypeScript and Vite application foundation.
-- React Router route tree and responsive workspace shell.
-- Attendly semantic CSS tokens and light/dark token foundations.
-- Overview preview with explicitly labelled synthetic sample metrics, chart and activity.
-- Workspace navigation for overview, attendance, students, classes, devices, reports, team and settings.
-- Search-dialog navigation preview.
-- Accessible landmarks, skip link, labelled navigation and reduced-motion handling.
-- TypeScript, ESLint, Vitest and GitHub Actions quality workflow.
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Product, design, architecture, security and delivery documentation | Documentation baseline committed |
+| 1 | Frontend foundation, design tokens, responsive shell and CI | In progress |
+| 2 | Identity, institutions, memberships and authorization | Planned |
+| 3 | Students, classes, faculty and RFID credentials | Planned |
+| 4 | Attendance engine, event integrity and adjustments | Planned |
+| 5 | Reader/device integration and hardware verification | Planned |
+| 6 | Reports, exports, settings and operations | Planned |
+| 7 | Security, accessibility and release verification | Planned |
+| 8 | Production deployment (explicit owner approval required) | Not authorised |
 
-### Not connected yet
+See the [implementation roadmap](docs/ROADMAP.md) and [project status](docs/PROJECT_STATUS.md) for phase gates and dependencies.
 
-- Authentication, MFA, invitations or session management.
-- Institution membership enforcement and database row-level security.
+### Current foundation
+
+- React 19 + TypeScript + Vite.
+- React Router application shell and module route foundations.
+- Attendly semantic CSS tokens and initial light/dark theme foundations.
+- Overview preview with clearly labelled synthetic metrics, chart, activity and reader-status examples.
+- Responsive navigation, skip link, named navigation landmarks and search-dialog preview.
+- Lucide icon system.
+- ESLint, TypeScript, Vitest, Testing Library and GitHub Actions CI.
+
+### Not implemented or connected
+
+- Authentication, MFA, invitations and production session management.
+- Database, row-level security and tenant isolation.
 - Real student, faculty, class or attendance records.
-- RFID reader API, device credentials or realtime subscriptions.
-- Production reports, exports, notifications or audit event storage.
+- RFID ingestion, device credentials or real-time reader status.
+- Production reports, exports, notifications and audit storage.
 - Hosting, custom domain or production deployment.
 
-A green frontend build does not mean the system is production-secure or that backend integrations have been verified.
+## 🖥️ Preview and screenshots
 
-## Technology
+There is currently **no hosted production or public demo URL**. Run the application locally using the steps below. Screenshots will be added after responsive visual review is complete, so this README does not advertise mockups as a live product.
 
-| Area | Current choice |
-|---|---|
-| Application | React 19, TypeScript, Vite |
-| Routing | React Router |
-| Icons | Lucide React |
-| Styling | Semantic CSS custom properties and original Attendly components |
-| Tests | Vitest, Testing Library, jsdom |
-| Static quality | TypeScript and ESLint |
-| CI | GitHub Actions |
-| Proposed future identity/data | Supabase Auth and PostgreSQL, subject to approval |
-| Proposed future server logic | Server-side functions and PostgreSQL functions; provider not provisioned |
-
-The stack is intentionally small in Phase 1. New dependencies should solve a real product need and pass licence, maintenance, accessibility, security and bundle-impact review.
-
-## Getting started
+## 🚀 Getting started
 
 ### Prerequisites
 
-- Node.js 20.19+ (Node 20 LTS recommended).
+- Node.js **20.19 or newer**.
 - npm 10 or compatible.
 - Git.
 
-### Install
+### 1. Clone the repository
 
 ~~~bash
 git clone https://github.com/Imhamza86/Attendly-Web.git
 cd Attendly-Web
+~~~
+
+### 2. Install dependencies
+
+~~~bash
 npm install
 ~~~
 
-### Run locally
+### 3. Start the development server
 
 ~~~bash
 npm run dev
 ~~~
 
-Vite prints the local development URL, normally http://localhost:5173.
+Open the local URL printed by Vite (normally http://localhost:5173).
 
-### Verify changes
+### 4. Run the quality checks
+
+~~~bash
+npm run check
+~~~
+
+Or run each check separately:
 
 ~~~bash
 npm run typecheck
@@ -119,117 +130,163 @@ npm run test
 npm run build
 ~~~
 
-Or run the full local quality sequence:
-
-~~~bash
-npm run check
-~~~
-
-Preview the production bundle locally:
+### 5. Preview the production bundle locally
 
 ~~~bash
 npm run preview
 ~~~
 
-No backend environment variables are required for Phase 1. The .env.example file is intentionally minimal. Never put secrets in variables prefixed with VITE_; frontend variables are delivered to the browser.
+No backend environment variables are required for Phase 1. Review [.env.example](.env.example) before adding environment configuration. Never place secrets in VITE-prefixed variables: those values are exposed to browser code.
 
-## Available scripts
+## 🧰 Technology
 
-| Command | Purpose |
-|---|---|
-| npm run dev | Start the Vite development server |
-| npm run build | Typecheck and create a production bundle |
-| npm run preview | Serve the production bundle locally |
-| npm run typecheck | Run TypeScript project checks |
-| npm run lint | Run ESLint |
-| npm run test | Run automated tests once |
-| npm run test:watch | Run Vitest in watch mode |
-| npm run check | Run typecheck, lint, tests and production build |
+| Layer | Technology | Purpose |
+|---|---|---|
+| UI | React 19 | Component-based interface |
+| Language | TypeScript | Typed application code |
+| Build tooling | Vite | Development server and production bundling |
+| Navigation | React Router | Client-side route structure |
+| Icons | Lucide React | Consistent interface iconography |
+| Styling | CSS custom properties | Semantic design tokens and themes |
+| Unit/component tests | Vitest + Testing Library | Behaviour and accessible UI checks |
+| Static quality | TypeScript + ESLint | Type and code-quality checks |
+| CI | GitHub Actions | Automated quality pipeline |
 
-## Repository structure
+**Future architecture candidate — not yet provisioned:** managed authentication and PostgreSQL (Supabase is one candidate), with server-side functions for privileged operations. Provider selection remains an open decision; see [Open decisions](docs/OPEN_DECISIONS.md).
+
+## 🏗️ Architecture at a glance
+
+The intended production boundary is deliberately simple:
+
+~~~mermaid
+flowchart TD
+    A[Staff browser] -->|Authenticated request| B[Server / API boundary]
+    C[RFID reader] -->|Device-authenticated event| B
+    B -->|Validate identity, tenant and permission| D[(PostgreSQL)]
+    B -->|Atomic attendance transition| D
+    D -->|Scoped records and audit history| B
+    B -->|Authorised response| A
+~~~
+
+- **Browser:** presentation and user interaction; never a trusted authority.
+- **Server/API:** authentication, authorisation, tenant scoping, validation, rate limits and privileged workflows.
+- **Database:** constraints, row-level security, atomic attendance transitions and protected audit history.
+- **RFID devices:** separately provisioned, revocable machine identities; never staff-user credentials.
+
+This is the target architecture, not a claim that the backend already exists. Read [Architecture](docs/ARCHITECTURE.md), [Data model](docs/DATA_MODEL.md), [API contract](docs/API_CONTRACT.md) and [RFID protocol](docs/RFID_PROTOCOL.md).
+
+## 🔐 Security and privacy
+
+Security is a product requirement, not a README badge.
+
+- No credentials, private keys, device secrets, production exports or real student data in Git.
+- No service-role key or privileged credential in frontend bundles.
+- Server-side permission checks and database policies; hiding a button is not authorisation.
+- Institution/tenant isolation tested with negative cases.
+- Append-only accepted attendance events and attributable correction records.
+- Input validation, replay protection, idempotency and rate limiting at trusted boundaries.
+- Dependency review, backups, recovery tests, monitoring and incident response.
+- Privacy and retention policies approved before real student data is processed.
+
+The security programme targets **OWASP ASVS 5.0 Level 2** as a verification baseline. This is a target, not a certification or a claim that the current preview meets every control. The accessibility target is **WCAG 2.2 AA**, also subject to verification.
+
+No application can honestly be guaranteed unhackable. See [Security policy](SECURITY.md), [Threat model](docs/THREAT_MODEL.md), [Privacy](docs/PRIVACY.md), and [Incident response](docs/INCIDENT_RESPONSE.md).
+
+## ♿ Accessibility and experience
+
+The design direction prioritises semantic landmarks, keyboard-operable controls, visible focus, readable contrast, responsive layouts, reduced motion and clear system feedback. The project targets WCAG 2.2 AA; actual conformance must be checked as features are implemented.
+
+Design decisions and interface behaviour live in [DESIGN.md](DESIGN.md) and [UX specification](docs/UX_SPEC.md).
+
+## 🗂️ Repository map
 
 ~~~text
-.
-├── .github/workflows/ci.yml
-├── docs/                    # Product, architecture, security and delivery docs
+Attendly-Web/
+├── .github/
+│   └── workflows/          # GitHub Actions quality checks
+├── docs/                   # Product, engineering and operational documentation
+│   └── decisions/          # Architecture decision records
 ├── src/
-│   ├── app/                 # Application bootstrap, shell and route tree
+│   ├── app/                # Application shell, routes and app tests
 │   ├── features/
-│   │   ├── overview/        # Overview preview and synthetic fixtures
-│   │   └── sections/        # Phase-labelled module route foundations
-│   ├── styles/              # Semantic tokens, themes and global styles
-│   └── test/                # Test setup
+│   │   ├── overview/       # Synthetic overview preview
+│   │   └── sections/       # Module route foundations
+│   ├── styles/             # Global styles, tokens and themes
+│   └── test/               # Test setup
 ├── .env.example
+├── CONTRIBUTING.md
 ├── DESIGN.md
 ├── PRODUCT.md
 ├── SECURITY.md
 └── README.md
 ~~~
 
-Feature modules and backend folders will be added when their roadmap phase begins. Empty directories are not created just to make the tree look complete.
+## 🧑‍💻 Development workflow
 
-## Architecture and security
+1. Read the product, design and relevant phase documentation before changing behaviour.
+2. Keep changes scoped to the current roadmap phase.
+3. Prefer small, typed, reviewable components and avoid unnecessary dependencies.
+4. Add or update tests for behaviour and accessibility changes.
+5. Run the full quality sequence before submitting.
+6. Update docs when product behaviour, architecture, security posture or developer commands change.
+7. Never include real personal data or secrets in commits, screenshots or test fixtures.
 
-Attendly treats the browser as an untrusted client. The proposed target architecture separates:
+Contribution guidance: [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 
-1. **Browser application:** presentation, accessible interactions and non-authoritative client-side feedback.
-2. **Managed identity and server/API boundary:** session verification, tenant scope, permission checks, validation, rate limits and privileged operations.
-3. **Database:** relational constraints, institution isolation, row-level security, atomic attendance transitions and protected audit history.
-4. **RFID readers:** individually provisioned, revocable machine credentials and validated TLS; devices do not impersonate staff users.
+## 🛡️ Reporting a vulnerability
 
-The production backend provider and hosting platform are not yet approved or configured. See [Architecture](docs/ARCHITECTURE.md), [Threat model](docs/THREAT_MODEL.md), [Permissions](docs/PERMISSIONS.md), [Privacy](docs/PRIVACY.md) and [RFID protocol](docs/RFID_PROTOCOL.md).
+Please do not publish exploit details, credentials or personal data in a public issue. Follow the private reporting instructions in [SECURITY.md](SECURITY.md). Coordinate a fix and disclosure before public technical details are shared.
 
-### Security expectations
+## 🧩 Project governance and proposed improvements
 
-- Never commit credentials, tokens, private keys, production exports or real student data.
-- Never put service-role keys, device secrets or privileged credentials in frontend code.
-- Enforce authorisation server-side and at the database boundary; client-side route guards are not security controls.
-- Keep accepted attendance events immutable and corrections auditable.
-- Validate inputs and treat browser, device and network data as untrusted.
-- Use dependency review, automated checks, least privilege and tested recovery procedures.
-- Report vulnerabilities privately; do not publish exploit details before a fix and coordinated disclosure.
+The following are **proposals for owner review**, not claims that these systems already exist:
 
-Security is a continuous engineering and operational process. No application can honestly be guaranteed unhackable.
-
-## Engineering standards
-
-- Follow [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md).
-- Follow the phase scope and exit gates in [docs/ROADMAP.md](docs/ROADMAP.md).
-- Preserve the distinction between demo data and verified live integrations.
-- Use semantic HTML, visible focus, keyboard-operable controls and reduced-motion support.
-- Keep components typed and focused; avoid unnecessary dependencies and premature abstractions.
-- Add or update tests when behaviour changes.
-- Update documentation when architecture, security posture, commands or product behaviour changes.
-- Keep commits scoped and descriptive. Do not include generated build output or local secrets.
-
-## Roadmap
-
-| Phase | Scope | Status |
+| Proposal | Why it helps | Recommendation |
 |---|---|---|
-| 0 | Product, design, architecture, security and delivery documentation | Completed |
-| 1 | Repository foundation, CI, tokens, themes and accessible app shell | In progress |
-| 2 | Identity, institution boundaries and authorisation | Not started |
-| 3 | Core records: students, classes and RFID credentials | Not started |
-| 4 | Attendance engine and event integrity | Not started |
-| 5 | Reader/device integration | Not started |
-| 6 | Reports and operations | Not started |
-| 7 | Security hardening and release readiness | Not started |
-| 8 | Deployment, only after explicit owner approval | Not started |
+| Code of Conduct | Sets expectations for contributors and collaboration | Keep if the repo accepts external contributors |
+| Changelog + release tags | Makes releases and user-visible changes traceable | Strongly recommended before first release |
+| Issue and pull-request templates | Standardises bug reports, feature requests and review context | Recommended |
+| CODEOWNERS | Defines review ownership for sensitive paths | Add when maintainers/teams are established |
+| Dependabot configuration | Automates dependency update proposals | Recommended after CI stabilises |
+| SBOM and dependency licence report | Improves supply-chain and licence visibility | Add before release |
+| Secret scanning and push protection | Helps prevent accidental credential commits | Enable in repository settings where available |
+| Preview deployment | Gives reviewers a shareable build for visual QA | Add only after hosting choice and access policy |
+| E2E browser tests | Exercises real navigation and key user journeys | Add when workflows become functional |
+| Visual regression checks | Detects unintended UI changes across viewports | Add after baseline screenshots are approved |
+| Signed releases / provenance | Improves release integrity and traceability | Consider before production distribution |
 
-See the [implementation roadmap](docs/ROADMAP.md) and [project status](docs/PROJECT_STATUS.md) for phase gates and dependencies.
+These additions should be adopted deliberately. More badges and automation are not automatically more professional if they create noise, cost, or false confidence.
 
-## Contributing
+## 📚 Documentation directory
 
-Before opening a change, read [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
+Start with the [documentation index](docs/INDEX.md).
 
-A useful contribution includes a clear problem statement, bounded scope, relevant tests, accessibility and responsive considerations for UI changes, documentation updates where needed, and no real personal data or secrets.
+- [Product requirements](PRODUCT.md)
+- [Design system](DESIGN.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Data model](docs/DATA_MODEL.md)
+- [API contract](docs/API_CONTRACT.md)
+- [Permissions](docs/PERMISSIONS.md)
+- [RFID protocol](docs/RFID_PROTOCOL.md)
+- [Threat model](docs/THREAT_MODEL.md)
+- [Privacy](docs/PRIVACY.md)
+- [Accessibility](docs/ACCESSIBILITY.md)
+- [QA strategy](docs/QA.md)
+- [Deployment plan](docs/DEPLOYMENT.md)
+- [Operations](docs/OPERATIONS.md)
+- [Release checklist](docs/RELEASE_CHECKLIST.md)
+- [Open decisions](docs/OPEN_DECISIONS.md)
 
-## Security reporting
+## 📄 Licence
 
-Do not report exploitable vulnerabilities in public issues. Use GitHub private vulnerability reporting for this repository if enabled. If unavailable, contact the repository owner privately through a trusted channel and include only the minimum information needed to reproduce and assess the issue.
+No licence has been selected or granted yet. Until a licence is added, the repository's contents are not offered under an open-source licence. Do not assume permission to reuse, redistribute or commercially exploit the code.
 
-See [SECURITY.md](SECURITY.md) for the security policy and response expectations.
+---
 
-## Licence
+<div align="center">
 
-No open-source licence has been selected for this repository yet. Unless and until a licence is added, standard copyright applies and reuse or redistribution is not granted by this README. Public repository visibility does not mean the code is licensed for reuse.
+**Attendly · Built for clarity, accountability and trust.**
+
+[⬆ Back to top](#attendly) · [Open repository](https://github.com/Imhamza86/Attendly-Web) · [Read the roadmap](docs/ROADMAP.md)
+
+</div>
