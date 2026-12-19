@@ -3,6 +3,7 @@ import {BookOpen,Plus,RefreshCw,Search} from "lucide-react";
 import {useAuth} from "../../lib/auth/AuthProvider";
 import {can} from "../../lib/auth/permissions";
 import {supabase} from "../../lib/supabase/client";
+import {FacultyAssignmentsPanel} from "./FacultyAssignmentsPanel";
 
 type ClassRow={id:string;name:string;division:string;academic_year:string;status:"active"|"archived";updated_at:string};
 
@@ -51,5 +52,6 @@ export function ClassesPage(){
     {error&&<div className="records-error" role="alert">{error}</div>}
     <div className="records-table-wrap"><table className="records-table"><thead><tr><th>CLASS</th><th>DIVISION</th><th>ACADEMIC YEAR</th><th>STATUS</th>{canWrite&&<th>ACTION</th>}</tr></thead><tbody>{loading?<tr><td colSpan={canWrite?5:4} className="records-state">Loading classes…</td></tr>:filtered.length===0?<tr><td colSpan={canWrite?5:4} className="records-state">{rows.length===0?"No classes yet. Create a class to start organising student records.":"No classes match that search."}</td></tr>:filtered.map(row=><tr key={row.id}><td><strong className="records-person">{row.name}</strong></td><td>{row.division||"—"}</td><td>{row.academic_year}</td><td><span className={"records-status records-status--"+row.status}>{row.status}</span></td>{canWrite&&<td><button className="records-action" onClick={()=>void toggleStatus(row)}>{row.status==="active"?"Archive":"Reactivate"}</button></td>}</tr>)}</tbody></table></div>
     <p className="records-footnote">Classes are archived, not deleted. Existing student and attendance history remains linked to its original class.</p>
+    {canWrite&&<FacultyAssignmentsPanel classes={rows}/> }
   </section>;
 }
