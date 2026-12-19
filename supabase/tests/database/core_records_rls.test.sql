@@ -39,6 +39,7 @@ select set_config('request.jwt.claims','{"sub":"42000000-0000-4000-8000-00000000
 select is((select count(*)::integer from public.classes),1,'faculty sees only assigned class');
 select is((select count(*)::integer from public.students),1,'faculty sees only assigned-class students');
 select is((select count(*)::integer from public.faculty_class_assignments),1,'faculty sees own class assignment');
+select is(public.has_class_access(current_setting('test.core_institution')::uuid,'46000000-0000-4000-8000-000000000006'),false,'faculty cannot access an unassigned class');
 select throws_ok($$insert into public.students(institution_id,student_number,full_name,created_by) values(current_setting('test.core_institution')::uuid,'CS002','Not Allowed',auth.uid())$$,'42501',null,'faculty cannot create student records');
 select is(has_table_privilege('authenticated','public.rfid_credentials','SELECT'),false,'browser roles cannot read RFID fingerprints');
 select is(has_table_privilege('authenticated','public.rfid_credentials','INSERT'),false,'browser roles cannot issue RFID credentials');
