@@ -1,0 +1,66 @@
+# Attendly role and permission matrix
+
+**Status:** Proposed least-privilege baseline. Final role policy requires institution-owner approval.
+
+## 1. Rules
+
+- Deny by default.
+- Every role is scoped to one institution membership.
+- Faculty access is further scoped to assigned classes.
+- A user may hold different roles in different institutions; active institution context must be explicit.
+- Role names are not trusted from client payloads.
+- UI visibility is not an authorization boundary.
+- Sensitive actions are audited.
+- Owner transfer and role elevation require strong re-authentication.
+
+## 2. Matrix
+
+Legend: **Yes** = permitted within institution/resource scope; **Scoped** = assigned classes or own resources only; **Request** = can request but not approve; **No** = not permitted.
+
+| Capability | Owner | Admin | Faculty | Operator | Auditor |
+|---|---:|---:|---:|---:|---:|
+| View overview | Yes | Yes | Scoped | Scoped | Scoped |
+| View students | Yes | Yes | Scoped | Minimal lookup only | Scoped |
+| Create/edit/archive students | Yes | Yes | No | No | No |
+| Assign/revoke RFID card | Yes | Yes | No | No | No |
+| View attendance | Yes | Yes | Scoped | Operational minimal | Scoped |
+| Manual attendance correction | Yes | Yes | Request | No | No |
+| Approve correction | Yes | Yes | No | No | No |
+| View reports | Yes | Yes | Scoped | No | Scoped |
+| Export attendance | Yes | Yes | Scoped/limited | No | Scoped/approved |
+| View device status | Yes | Yes | Scoped/limited | Yes | Scoped |
+| Register/assign device | Yes | Yes | No | No | No |
+| Rotate/revoke device credential | Yes | Yes | No | No | No |
+| View device diagnostics | Yes | Yes | Scoped | Yes | Scoped |
+| Invite/manage staff | Yes | Yes | No | No | No |
+| Change roles | Yes | Admin roles within policy | No | No | No |
+| Transfer ownership | Yes, with re-auth | No | No | No | No |
+| Change institution/security settings | Yes | Limited | No | No | No |
+| View audit events | Yes | Yes | Own relevant events only | No | Yes |
+| Change own profile/preferences | Yes | Yes | Yes | Yes | Yes |
+| View another institution | No unless separate membership | No unless separate membership | No | No | No |
+
+## 3. Important constraints
+
+- An administrator cannot promote themselves to owner.
+- Owner transfer must be explicit, re-authenticated, audited and followed by session/role review.
+- Faculty queries must enforce assigned class IDs in the database/API, not merely filter in the browser.
+- Operator card lookup must return the minimum information needed for attendance operations.
+- Auditor is read-only; no mutation or export by default unless explicitly granted.
+- Export permissions are narrower than ordinary read access where bulk extraction increases risk.
+- Removed/suspended members must lose access promptly; test active-session revocation and RLS policy behaviour.
+- Background functions and devices use machine identities, not human roles.
+
+## 4. Permission implementation contract
+
+Each protected operation documents:
+- authenticated principal type (user/device/system);
+- active institution;
+- required permission;
+- resource scope;
+- validation;
+- audit event;
+- rate limit;
+- failure response.
+
+Add negative tests for every matrix row and every tenant-owned resource.
