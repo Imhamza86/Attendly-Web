@@ -545,61 +545,6 @@ $func$;
 revoke all on function public.record_manual_attendance(uuid,uuid,text,timestamptz,text) from public, anon;
 grant execute on function public.record_manual_attendance(uuid,uuid,text,timestamptz,text) to authenticated;
 
-create or replace function public.correct_attendance_session(
-  _session_id uuid,
-  _new_check_in_at timestamptz,
-  _new_check_out_at timestamptz,
-  _reason text
-)
-returns jsonb
-language plpgsql security definer
-set search_path = public, auth, pg_temp
-as $func$
-declare
-  actor_id uuid := auth.uid();
-  session_row public.attendance_sessions%rowtype;
-  adjustment_id uuid;
-  new_status text;
-begin
-  if actor_id is null then return jsonb_build_object('status','unauthenticated'); end if;
-  if not public.has_institution_role(
-    (select institution_id from public.attendance_sessions where id = _session_id),
-    array['owner','admin']
-  ) then return jsonb_build_object('status','not_authorised'); end if;
-  if _reason is null or char_length(btrim(_reason)) not between 10 and 500
-     or _new_check_in_at is null
-     or (_new_check_out_at is not null and _new_check_out_at < _new_check_in_at) then
-    return jsonb_build_object('status','invalid_correction');
-  end if;
-  select * into session_row from public.attendance_sessions where id = _session_id for update;
-  if not found then return jsonb_build_object('status','not_found'); end if;
-  new_status := case when _new_check_out_at is null then 'checked_in' else 'completed' end;
-
-  insert into public.attendance_adjustments(
-    institution_id,session_id,previous_check_in_at,new_check_in_at,
-    previous_check_out_at,new_check_out_at,reason,actor_user_id
-  ) values (
-    session_row.institution_id,session_row.id,session_row.check_in_at,_new_check_in_at,
-    session_row.check_out_at,_new_check_out_at,btrim(_reason),actor_id
-  ) returning id into adjustment_id;
-
-  update public.attendance_sessions
-     set check_in_at = _new_check_in_at, check_out_at = _new_check_out_at,
-         status = new_status, updated_by = actor_id
-   where id = session_row.id;
-
-  insert into public.audit_events(
-    institution_id,actor_user_id,action,resource_type,resource_id,outcome,metadata
-  ) values (
-    session_row.institution_id,actor_id,'attendance.correct','attendance_sessions',
-    session_row.id,'success',jsonb_build_object('adjustment_id',adjustment_id)
-  );
-  return jsonb_build_object('status','accepted','adjustment_id',adjustment_id,'session_id',session_row.id);
-end;
-$func$;
-revoke all on function public.correct_attendance_session(uuid,timestamptz,timestamptz,text) from public, anon;
-grant execute on function public.correct_attendance_session(uuid,timestamptz,timestamptz,text) to authenticated;
-
 drop trigger if exists attendance_sessions_set_updated_at on public.attendance_sessions;
 create trigger attendance_sessions_set_updated_at before update on public.attendance_sessions
 for each row execute function public.set_updated_at();
