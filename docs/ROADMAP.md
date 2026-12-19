@@ -1,6 +1,6 @@
 # Attendly implementation roadmap
 
-**Status:** Planning baseline. No website implementation phase is claimed complete.
+**Status:** Active implementation. Phases 0–2 have implementation baselines; Phase 3 core-records database work is in progress. See [project status](PROJECT_STATUS.md) for verified CI and hosted-environment gates.
 
 ## Phase 0 — Documentation and decisions
 **Deliverables:** Product brief, design system, architecture, data model, API/device contract, security/threat model, privacy, UX, accessibility, QA, operations and release docs.  
@@ -11,19 +11,20 @@
 - Establish React/TypeScript/Vite app, scripts, lint/typecheck/test/build, routing and CI.
 - Implement design tokens, themes, accessible primitives and responsive shell.
 - Add synthetic fixture data with explicit demo labels.
-**Gate:** Clean build, CI green, no secrets, shell works at target viewports.
+**Gate:** Clean build, CI green, no secrets, shell works at target viewports. Frontend foundation is implemented; main-branch CI re-verification is still required.
 
 ## Phase 2 — Identity, institution and authorization
 - Connect approved auth provider in a development project.
 - Profiles, institutions, memberships, invitations, MFA and session lifecycle.
 - Database migrations, RLS and role/scope policies.
 - Permission matrix and negative integration tests.
-**Gate:** Cross-tenant and privilege-escalation tests pass before real data.
+**Gate:** Code and local pgTAP coverage are implemented; hosted migration, live MFA/invitation tests and institution-policy approval remain before real data.
 
 ## Phase 3 — Core records
 - Classes, faculty assignments, students and RFID credential lifecycle.
 - Import validation/preview and safe export foundation.
-**Gate:** CRUD scope, audit and validation tests pass.
+**Current work:** Phase 3 schema migration and RLS tests are being implemented.
+**Gate:** CI passes; CRUD scope, audit, tenant isolation and validation tests pass.
 
 ## Phase 4 — Attendance engine
 - Atomic scan function, idempotency, per-student/day lock and unique constraints.

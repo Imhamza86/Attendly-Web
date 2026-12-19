@@ -1,6 +1,6 @@
 # Attendly data model
 
-**Status:** Proposed relational model. Implement as versioned migrations; review every RLS policy and constraint before release.
+**Status:** Partially implemented. Phase 2 identity tables and Phase 3 classes, students, faculty assignments and server-only RFID fingerprint tables are represented in migrations. Attendance, devices, adjustments, notifications, imports/exports and calendar/settings remain design targets. Review every RLS policy and constraint before hosted use.
 
 ## 1. Data principles
 

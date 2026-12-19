@@ -1,6 +1,6 @@
 # Attendly role and permission matrix
 
-**Status:** Proposed least-privilege baseline. Final role policy requires institution-owner approval.
+**Status:** Baseline implemented for Phase 2 identity and Phase 3 core-record tables; not yet fully verified against a hosted project. Final role policy still requires institution-owner approval. Attendance, devices, exports and operational capabilities remain proposed.
 
 ## 1. Rules
 

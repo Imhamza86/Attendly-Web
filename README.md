@@ -19,7 +19,7 @@ A modern attendance operations workspace for educational institutions — design
 ---
 
 > [!IMPORTANT]
-> **Current status: Phase 1 — engineering foundation.** Attendly currently contains a frontend workspace preview powered by synthetic demonstration data. It is not connected to a production identity provider, database, RFID reader, or live attendance service. Do not use it to record real attendance or enter personal student information.
+> **Current status: Phase 3 — core records in implementation.** The Phase 2 identity and authorization foundation is implemented in code and covered by PR CI. Phase 3 database work is being added and has not yet passed its own CI gate. The hosted development database has not been migrated; no live student records, RFID ingestion or production attendance workflows are available. Do not enter real student information.
 
 ## ✦ What is Attendly?
 
@@ -51,14 +51,14 @@ These are product capabilities in the roadmap. A navigation item or preview scre
 
 | Phase | Scope | Status |
 |---|---|---|
-| 0 | Product, design, architecture, security and delivery documentation | Documentation baseline committed |
-| 1 | Frontend foundation, design tokens, responsive shell and CI | In progress |
-| 2 | Identity, institutions, memberships and authorization | Planned |
-| 3 | Students, classes, faculty and RFID credentials | Planned |
-| 4 | Attendance engine, event integrity and adjustments | Planned |
-| 5 | Reader/device integration and hardware verification | Planned |
-| 6 | Reports, exports, settings and operations | Planned |
-| 7 | Security, accessibility and release verification | Planned |
+| 0 | Product, design, architecture, security and delivery documentation | Baseline committed |
+| 1 | Frontend foundation, design tokens, responsive shell and CI | Implemented; main CI re-verification pending |
+| 2 | Identity, institutions, memberships and authorization | Implemented in code; hosted migration and live verification pending |
+| 3 | Students, classes, faculty and RFID credentials | In progress; migration and pgTAP tests under review |
+| 4 | Attendance engine, event integrity and adjustments | Not started |
+| 5 | Reader/device integration and hardware verification | Not started |
+| 6 | Reports, exports, settings and operations | Not started |
+| 7 | Security, accessibility and release verification | Not started |
 | 8 | Production deployment (explicit owner approval required) | Not authorised |
 
 See the [implementation roadmap](docs/ROADMAP.md) and [project status](docs/PROJECT_STATUS.md) for phase gates and dependencies.
@@ -75,9 +75,9 @@ See the [implementation roadmap](docs/ROADMAP.md) and [project status](docs/PROJ
 
 ### Not implemented or connected
 
-- Authentication, MFA, invitations and production session management.
-- Database, row-level security and tenant isolation.
-- Real student, faculty, class or attendance records.
+- Hosted authentication, MFA, invitations and production session management have not been live-verified.
+- Hosted database migration and live row-level security verification are pending.
+- Student/class/faculty records are not yet available as a verified hosted workflow.
 - RFID ingestion, device credentials or real-time reader status.
 - Production reports, exports, notifications and audit storage.
 - Hosting, custom domain or production deployment.
