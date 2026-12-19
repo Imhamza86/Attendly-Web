@@ -9,7 +9,7 @@
 - Branch: main
 - Product, architecture and security baseline: documented in Phase 0.
 - Hosting/deployment: not selected or authorised.
-- README: expanded with project badges, icon-led navigation, setup, architecture, security, delivery status and a proposed enterprise-governance improvements list.
+- README: expanded with project badges, icon-led navigation, setup, architecture, security, delivery status and proposed enterprise-governance improvements.
 
 ## Phase 0 — completed
 
@@ -30,34 +30,42 @@
 - Existing RFID prototype boundary and migration plan.
 - Reference provenance and UI library evaluation.
 
-## Phase 1 — implementation started
+## Phase 1 — implemented foundation
 
-- React + TypeScript + Vite application foundation.
-- React Router route tree and responsive application shell.
-- Semantic Attendly CSS tokens and light/dark token foundations.
-- Overview preview using explicitly labelled synthetic sample data.
+- React + TypeScript + Vite application foundation and React Router route tree.
+- Responsive application shell with semantic landmarks, skip link and mobile navigation drawer.
+- Overview preview using explicitly labelled synthetic sample data; no live system is implied.
 - Navigation foundations for overview, attendance, students, classes, devices, reports, team and settings.
-- Search-dialog navigation preview.
-- TypeScript, ESLint and Vitest tooling.
-- GitHub Actions quality workflow.
-- CI run #8 passed on commit `331dfaa9b056fc954e816e39d3b56e47848a0eda`: dependency install, TypeScript, ESLint, unit tests and production build all succeeded ([run details](https://github.com/Imhamza86/Attendly-Web/actions/runs/50485702769)).
-- Corrected accessible names on navigation landmarks and added explicit Testing Library cleanup between tests.
-- Project README and .env.example.
+- Search dialog, global Ctrl/Cmd+K shortcut and Escape-to-close behaviour.
+- Light/dark theme toggle with persisted preference and system-preference initial fallback.
+- Expanded semantic theme tokens and dark-surface styling.
+- Compact-width CSS adjustments, horizontally-contained data table and reduced-motion override.
+- TypeScript, ESLint and Vitest tooling; GitHub Actions quality workflow.
+- Tests for synthetic demo labelling, primary navigation, theme persistence/toggling and keyboard search open/close.
+- Project README, .env.example and documentation baseline.
+- Previous green CI run #9 passed on commit `6bbf89e72d2b3fccae692807f50d9f60692baa79` ([run details](https://github.com/Imhamza86/Attendly-Web/actions/runs/50485799898)).
+- The current UI changes have been pushed to `main`; their CI run must be checked before treating the latest commit as green.
 
-## Not yet complete
+## Phase 1 verification still outstanding
 
-- Local developer-machine execution has not yet been independently verified.
-- Browser visual QA at 390×844, 768×1024 and 1440×900.
-- Theme switching UI and full contrast verification.
-- Complete module workflows and pages.
-- Database migrations, RLS and server functions.
-- Authentication/MFA configuration.
-- Real data, RFID ingestion, reports and export queries.
-- Security verification and independent review.
-- Hosting/domain selection and deployment.
+These checks cannot honestly be marked passed from source inspection alone:
 
-## Phase 1 gate
+- Latest CI run for the current UI commits: pending verification.
+- Browser visual and interaction review at 390×844, 768×1024 and 1440×900.
+- 320 CSS px reflow and 200% zoom in a real browser.
+- Manual light/dark contrast review, including focus, status and disabled states.
+- Keyboard-only and screen-reader spot checks on a real browser/assistive-technology combination.
+- Browser console, broken-asset and cross-browser checks.
+- Local developer-machine execution has not been independently verified.
 
-The latest GitHub Actions run is green: dependency installation, TypeScript, ESLint, unit tests and production build succeeded. The Phase 1 gate remains open until responsive visual review is completed at 390×844, 768×1024, 1440×900, plus 320 CSS px reflow and 200% zoom. Theme switching and full contrast verification also remain outstanding.
+## Phase 1 exit decision
 
-No backend provider or hosting account has been provisioned. No real student data or credentials are included.
+**Status: implementation substantially delivered; formal exit gate not yet verified.**
+
+The code now includes the missing theme control, persistent preference, keyboard search shortcut, additional shell tests and dark/compact viewport styling. The remaining checks above require a real browser/device and accessibility review; a green TypeScript/lint/unit/build workflow cannot prove them. No false WCAG 2.2 AA or responsive sign-off is claimed.
+
+No backend provider or hosting account has been provisioned. No real student data or credentials are included. Feature pages beyond the overview remain clearly identified as preview placeholders and are intentionally Phase 3+ scope.
+
+## Phase 2 readiness
+
+Phase 2 implementation can begin on a reversible development scaffold, but production identity and tenant authorization remain gated by the open decisions in `docs/OPEN_DECISIONS.md`: backend provider evaluation (D-01), institution onboarding/email policy (D-04), and institution-approved role matrix (D-05). No production account, paid service, or real-data environment is authorised by this status update.
