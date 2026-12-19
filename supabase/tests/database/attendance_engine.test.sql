@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(26);
 
 insert into auth.users(id,instance_id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
 values
@@ -68,6 +68,8 @@ select set_config('test.attendance_session_other',(select id::text from public.a
 select is((public.correct_attendance_session(current_setting('test.attendance_session_one')::uuid,now()-interval '3 hours',now()-interval '2 hours','Corrected after register review')->>'status'),'accepted','AAL2 admin correction is accepted');
 select is((select count(*)::integer from public.attendance_adjustments where institution_id=current_setting('test.attendance_institution')::uuid and session_id=current_setting('test.attendance_session_one')::uuid),1,'correction creates immutable adjustment history');
 select is((select count(*)::integer from public.audit_events where institution_id=current_setting('test.attendance_institution')::uuid and action='attendance.correct' and actor_user_id='84000000-0000-4000-8000-000000000004'),1,'correction audit identifies the administrator');
+select throws_ok($update public.attendance_events set event_type='OUT' where institution_id=current_setting('test.attendance_institution')::uuid$,'55000','Attendance history is append-only','attendance events cannot be edited');
+select throws_ok($update public.attendance_adjustments set reason='rewritten reason' where institution_id=current_setting('test.attendance_institution')::uuid$,'55000','Attendance history is append-only','attendance corrections cannot be edited');
 
 select set_config('request.jwt.claim.sub','82000000-0000-4000-8000-000000000002',true);
 select set_config('request.jwt.claims','{"sub":"82000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1","app_metadata":{}}',true);
