@@ -16,12 +16,13 @@ select set_config('request.jwt.claims','{"sub":"41000000-0000-4000-8000-00000000
 select lives_ok($$select public.create_institution_with_owner('Core Records Test','core-records-test','Asia/Kolkata')$$,'owner creates test institution');
 reset role;
 select set_config('test.core_institution',(select id::text from public.institutions where slug='core-records-test'),true);
-select throws_ok($insert into public.faculty_class_assignments(institution_id,class_id,user_id,created_by) values(current_setting('test.core_institution')::uuid,'45000000-0000-4000-8000-000000000005','43000000-0000-4000-8000-000000000003','41000000-0000-4000-8000-000000000001')$,'23514',null,'only active faculty memberships can be assigned to classes');
+
 
 insert into public.memberships(institution_id,user_id,role,status,created_by) values
 (current_setting('test.core_institution')::uuid,'42000000-0000-4000-8000-000000000002','faculty','active','41000000-0000-4000-8000-000000000001'),
 (current_setting('test.core_institution')::uuid,'43000000-0000-4000-8000-000000000003','admin','active','41000000-0000-4000-8000-000000000001'),
 (current_setting('test.core_institution')::uuid,'44000000-0000-4000-8000-000000000004','faculty','active','41000000-0000-4000-8000-000000000001');
+select throws_ok($insert into public.faculty_class_assignments(institution_id,class_id,user_id,created_by) values(current_setting('test.core_institution')::uuid,'45000000-0000-4000-8000-000000000005','43000000-0000-4000-8000-000000000003','41000000-0000-4000-8000-000000000001')$,'23514',null,'only active faculty memberships can be assigned to classes');
 
 insert into public.classes(id,institution_id,name,division,academic_year) values
 ('45000000-0000-4000-8000-000000000005',current_setting('test.core_institution')::uuid,'Computer Science','A','2026-2027'),
