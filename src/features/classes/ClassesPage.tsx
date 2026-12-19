@@ -16,6 +16,7 @@ export function ClassesPage(){
   const [query,setQuery]=useState("");
   const [showForm,setShowForm]=useState(false);
   const canWrite=can(activeMembership?.role,"classes:write");
+  const institutionId=activeMembership?.institution_id;
 
   async function loadClasses(){
     if(!supabase||!activeMembership){setLoading(false);return;}
@@ -24,7 +25,7 @@ export function ClassesPage(){
     if(loadError){setError("Classes could not be loaded. Check your access and try again.");setRows([]);}else setRows((data??[]) as ClassRow[]);
     setLoading(false);
   }
-  useEffect(()=>{let alive=true;const run=async()=>{if(!supabase||!activeMembership){setLoading(false);return;}setLoading(true);const {data,error:loadError}=await supabase.from("classes").select("id,name,division,academic_year,status,updated_at").eq("institution_id",activeMembership.institution_id).order("academic_year",{ascending:false}).order("name");if(!alive)return;if(loadError){setError("Classes could not be loaded. Check your access and try again.");setRows([]);}else setRows((data??[]) as ClassRow[]);setLoading(false);};void run();return()=>{alive=false;};},[activeMembership?.institution_id]);
+  useEffect(()=>{let alive=true;const run=async()=>{if(!supabase||!institutionId){setLoading(false);return;}setLoading(true);const {data,error:loadError}=await supabase.from("classes").select("id,name,division,academic_year,status,updated_at").eq("institution_id",institutionId).order("academic_year",{ascending:false}).order("name");if(!alive)return;if(loadError){setError("Classes could not be loaded. Check your access and try again.");setRows([]);}else setRows((data??[]) as ClassRow[]);setLoading(false);};void run();return()=>{alive=false;};},[institutionId]);
   const filtered=useMemo(()=>{const term=query.trim().toLowerCase();return term?rows.filter(c=>(c.name+" "+c.division+" "+c.academic_year).toLowerCase().includes(term)):rows;},[rows,query]);
 
   async function createClass(event:FormEvent<HTMLFormElement>){
