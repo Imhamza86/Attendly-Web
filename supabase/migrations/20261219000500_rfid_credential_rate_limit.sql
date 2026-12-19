@@ -24,14 +24,14 @@ declare
   current_window timestamptz := date_trunc('hour', now());
   consumed_count integer;
 begin
-  if _institution_id is null or _actor_user_id is null or _limit < 1 or _limit > 100 then
+  if _institution_id is null or _actor_user_id is null or _limit is null or _limit < 1 or _limit > 100 then
     return false;
   end if;
-  insert into public.rfid_credential_rate_limits(institution_id, actor_user_id, window_start, request_count)
+  insert into public.rfid_credential_rate_limits as limits(institution_id, actor_user_id, window_start, request_count)
   values (_institution_id, _actor_user_id, current_window, 1)
   on conflict (institution_id, actor_user_id, window_start)
-  do update set request_count = public.rfid_credential_rate_limits.request_count + 1
-    where public.rfid_credential_rate_limits.request_count < _limit
+  do update set request_count = limits.request_count + 1
+    where limits.request_count < _limit
   returning request_count into consumed_count;
   return found;
 end;
