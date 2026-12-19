@@ -17,8 +17,10 @@
 - Added same-institution composite foreign keys, per-institution student-number uniqueness, validation constraints, audit triggers and class-scoped faculty RLS.
 - Restricted mutation grants to approved columns; faculty cannot create or modify core records.
 - RFID credential fingerprints have no browser-role grants or policies; issuance and lookup remain trusted-server operations.
-- Added pgTAP coverage for assigned-class visibility, student access, admin CRUD, duplicate student numbers, audit records and RFID privilege boundaries.
-- This phase is not complete until the new migration and tests pass CI and are reviewed.
+- Added pgTAP coverage for assigned-class visibility, student access, admin CRUD, duplicate student numbers, audit records and RFID privilege boundaries; PR CI run #37 passed all 29 database tests and the frontend quality job.
+- Added Supabase-backed Students and Classes workspace screens with institution-scoped loading, search, admin create, lifecycle actions and honest no-backend states. The routes are covered by UI tests.
+- Operator student lookup, faculty assignment management UI, RFID issuance/revocation workflow and import preview remain outstanding.
+- This phase is not complete until the hosted development migration is reviewed/applied and the remaining record workflows are implemented and tested.
 
 ## Verification status
 - PR [#1](https://github.com/Imhamza86/Attendly-Web/pull/1) merged as `16f6bf807272225ac54b2eb24385c793a489d003`; its PR CI run [#27](https://github.com/Imhamza86/Attendly-Web/actions/runs/50495562216) passed both jobs.
