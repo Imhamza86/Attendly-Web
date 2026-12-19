@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { fingerprintUid, normalizeUid } from "./shared.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -39,22 +40,6 @@ const readLimitedBody = async (req: Request, maxBytes: number): Promise<string |
 };
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-async function fingerprintUid(secret: string, institutionId: string, uid: string): Promise<string> {
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const signed = await crypto.subtle.sign(
-    "HMAC",
-    key,
-    new TextEncoder().encode(institutionId + ":" + uid),
-  );
-  return Array.from(new Uint8Array(signed), byte => byte.toString(16).padStart(2, "0")).join("");
-}
 
 Deno.serve(async (req: Request) => {
   const origin = Deno.env.get("APP_ORIGIN") ?? "";
@@ -155,11 +140,10 @@ Deno.serve(async (req: Request) => {
     const studentId = typeof body.studentId === "string" ? body.studentId : "";
     const rawUid = typeof body.uid === "string" ? body.uid.trim() : "";
     if (!uuidPattern.test(studentId)) return respond(origin, 400, { error: "Valid student is required" });
-    if (!rawUid || !/^[0-9a-fA-F:\s-]+$/.test(rawUid)) return respond(origin, 400, { error: "Invalid RFID card identifier" });
-    const uid = rawUid.replace(/[:\s-]/g, "").toUpperCase();
-    if (![8, 14, 20].includes(uid.length)) return respond(origin, 400, { error: "RFID identifier must contain 4, 7 or 10 bytes" });
+    const uid = normalizeUid(rawUid);
+    if (!uid) return respond(origin, 400, { error: "RFID identifier must contain 4, 7 or 10 bytes" });
     const secret = Deno.env.get("RFID_HMAC_SECRET") ?? "";
-    if (new TextEncoder().encode(secret).byteLength < 32) return respond(origin, 503, { error: "RFID fingerprint service is not configured" });
+    if (!secret || new TextEncoder().encode(secret).byteLength < 32) return respond(origin, 503, { error: "RFID fingerprint service is not configured" });
     const { data: student, error: studentError } = await admin.from("students")
       .select("id,status").eq("institution_id", institutionId).eq("id", studentId).maybeSingle();
     if (studentError) return respond(origin, 503, { error: "Student could not be verified" });
