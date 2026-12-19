@@ -69,6 +69,7 @@ See the [implementation roadmap](docs/ROADMAP.md) and [project status](docs/PROJ
 - React Router application shell and module route foundations.
 - Attendly semantic CSS tokens and initial light/dark theme foundations.
 - Overview preview with clearly labelled synthetic metrics, chart, activity and reader-status examples.
+- Students and Classes workspace routes with Supabase-backed, institution-scoped record loading, search, admin creation and lifecycle controls; hosted database setup is still pending.
 - Responsive navigation, skip link, named navigation landmarks and search-dialog preview.
 - Lucide icon system.
 - ESLint, TypeScript, Vitest, Testing Library and GitHub Actions CI.
