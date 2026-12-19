@@ -1,0 +1,1 @@
+node_modules/\ndist/\ncoverage/\n*.local\n.env\n.env.*\n!.env.example\n.DS_Store\n.idea/\n.vscode/*\n!.vscode/extensions.json\n*.swp\n*.tsbuildinfo\n
