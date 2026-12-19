@@ -106,7 +106,8 @@ as $$
       and m.status = 'active'
       and i.status = 'active'
       and (
-        m.role in ('owner','admin','operator','auditor')
+        public.has_institution_role(_institution_id, array['owner','admin'])
+        or m.role in ('operator','auditor')
         or (
           m.role = 'faculty'
           and exists (
