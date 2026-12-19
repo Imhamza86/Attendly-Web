@@ -17,13 +17,13 @@ select set_config('test.rfid_audit_institution',(select id::text from public.ins
 insert into public.memberships(institution_id,user_id,role,status,created_by) values
 (current_setting('test.rfid_audit_institution')::uuid,'72000000-0000-4000-8000-000000000002','admin','active','71000000-0000-4000-8000-000000000001');
 insert into public.students(institution_id,student_number,full_name,created_by)
-values(current_setting('test.rfid_audit_institution')::uuid,'RFID001','RFID Test Student','71000000-0000-4000-8000-000000000001')
-returning id::text as test_rfid_student_id \gset
+values(current_setting('test.rfid_audit_institution')::uuid,'RFID001','RFID Test Student','71000000-0000-4000-8000-000000000001');
+select set_config('test.rfid_audit_student',(select id::text from public.students where institution_id=current_setting('test.rfid_audit_institution')::uuid and student_number='RFID001'),true);
 
 set local role service_role;
 select set_config('request.jwt.claim.sub','',true);
 select set_config('request.jwt.claims','{"role":"service_role"}',true);
-select lives_ok($$insert into public.rfid_credentials(institution_id,student_id,uid_fingerprint,created_by) values(current_setting('test.rfid_audit_institution')::uuid, :'test_rfid_student_id'::uuid, repeat('a',64),'71000000-0000-4000-8000-000000000001')$$,'service role can issue an RFID credential');
+select lives_ok($$insert into public.rfid_credentials(institution_id,student_id,uid_fingerprint,created_by) values(current_setting('test.rfid_audit_institution')::uuid, current_setting('test.rfid_audit_student')::uuid, repeat('a',64),'71000000-0000-4000-8000-000000000001')$$,'service role can issue an RFID credential');
 reset role;
 select is((select count(*)::integer from public.audit_events where institution_id=current_setting('test.rfid_audit_institution')::uuid and resource_type='rfid_credentials' and action='rfid_credentials.insert' and actor_user_id='71000000-0000-4000-8000-000000000001'),1,'credential issue audit preserves creator identity');
 
