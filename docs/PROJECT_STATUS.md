@@ -1,17 +1,17 @@
 # Attendly-Web project status
 
 **Last reviewed:** 2026-12-19  
-**Current phase:** Documentation baseline completed; application implementation not started.
+**Current phase:** Phase 1 — repository and engineering foundation.
 
 ## Repository
 
 - Repository: [Imhamza86/Attendly-Web](https://github.com/Imhamza86/Attendly-Web)
-- Branch: `main`
-- Application code: not yet scaffolded in this repository.
+- Branch: main
+- Product, architecture and security baseline: documented in Phase 0.
 - Hosting/deployment: not selected or authorised.
-- README: intentionally left for the project owner to create.
+- README: added in Phase 1 with project overview, setup, scripts, architecture, security, roadmap and contribution guidance.
 
-## Completed in this documentation phase
+## Phase 0 — completed
 
 - Product requirements and scope.
 - Design system and reference-derived design decisions.
@@ -30,23 +30,32 @@
 - Existing RFID prototype boundary and migration plan.
 - Reference provenance and UI library evaluation.
 
-## Reference cleanup
+## Phase 1 — implementation started
 
-The temporary raw design/reference captures were removed from the current branch after their relevant findings were captured in `DESIGN.md` and `docs/REFERENCE_AUDIT.md`. Git history is not rewritten; deletion from the current tree does not erase earlier commits.
+- React + TypeScript + Vite application foundation.
+- React Router route tree and responsive application shell.
+- Semantic Attendly CSS tokens and light/dark token foundations.
+- Overview preview using explicitly labelled synthetic sample data.
+- Navigation foundations for overview, attendance, students, classes, devices, reports, team and settings.
+- Search-dialog navigation preview.
+- TypeScript, ESLint and Vitest tooling.
+- GitHub Actions quality workflow.
+- Project README and .env.example.
 
 ## Not yet complete
 
-- React/TypeScript application scaffold.
-- CI workflow for Attendly-Web.
-- UI components, routes and pages.
+- Dependency installation and local execution verification in a Node environment.
+- Browser visual QA at 390×844, 768×1024 and 1440×900.
+- Theme switching UI and full contrast verification.
+- Complete module workflows and pages.
 - Database migrations, RLS and server functions.
 - Authentication/MFA configuration.
-- Real data and report queries.
-- RFID production endpoint and firmware integration.
-- Automated tests and browser QA.
+- Real data, RFID ingestion, reports and export queries.
 - Security verification and independent review.
 - Hosting/domain selection and deployment.
 
-## Next phase
+## Phase 1 gate
 
-Phase 1 in [ROADMAP.md](ROADMAP.md): inspect repository state, establish application foundation and CI, implement tokens/themes and accessible app shell, then verify build and target viewports. No backend provider or hosting account should be provisioned without approval.
+The GitHub repository contains the implementation scaffold and CI workflow. The gate is not marked passed until dependency installation, typecheck, lint, tests and production build succeed in CI, and responsive visual review is completed at the documented target viewports.
+
+No backend provider or hosting account has been provisioned. No real student data or credentials are included.
