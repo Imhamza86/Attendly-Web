@@ -8,6 +8,8 @@ This is the documentation home for the Attendly Web application. It is intention
 - [UX and interaction specification](UX_SPEC.md)
 - [Reference audit and provenance](REFERENCE_AUDIT.md)
 - [Roadmap and phase gates](ROADMAP.md)
+- [Open decisions and dependencies](OPEN_DECISIONS.md)
+- [Requirements traceability](REQUIREMENTS_TRACEABILITY.md)
 
 ## Engineering
 - [Architecture](ARCHITECTURE.md)
