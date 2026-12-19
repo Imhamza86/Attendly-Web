@@ -68,6 +68,31 @@ create unique index if not exists faculty_assignment_current_unique
 create index if not exists faculty_assignments_user_dates_idx
   on public.faculty_class_assignments (institution_id, user_id, valid_from, valid_to);
 
+create or replace function public.validate_faculty_class_assignment()
+returns trigger
+language plpgsql security definer
+set search_path = public, pg_temp
+as $
+declare
+  member_role text;
+  member_status text;
+begin
+  select role, status into member_role, member_status
+    from public.memberships
+   where institution_id = new.institution_id and user_id = new.user_id;
+  if not found or member_role <> 'faculty' or member_status <> 'active' then
+    raise exception 'Class assignments require an active faculty membership'
+      using errcode = '23514';
+  end if;
+  return new;
+end;
+$;
+revoke all on function public.validate_faculty_class_assignment() from public, anon, authenticated;
+drop trigger if exists faculty_assignment_validate on public.faculty_class_assignments;
+create trigger faculty_assignment_validate
+before insert or update of institution_id, class_id, user_id on public.faculty_class_assignments
+for each row execute function public.validate_faculty_class_assignment();
+
 -- HMAC fingerprint only: the HMAC key and raw card UID stay in trusted server code.
 -- This table intentionally has no client grants or client-facing policies.
 create table if not exists public.rfid_credentials (
@@ -91,6 +116,9 @@ create unique index if not exists rfid_active_fingerprint_unique
   where status = 'active';
 create index if not exists rfid_student_status_idx
   on public.rfid_credentials (institution_id, student_id, status);
+create unique index if not exists rfid_one_active_card_per_student
+  on public.rfid_credentials (institution_id, student_id)
+  where status = 'active';
 
 create or replace function public.has_class_access(_institution_id uuid, _class_id uuid)
 returns boolean
