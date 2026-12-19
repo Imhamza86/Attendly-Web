@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useState,type FormEvent} from "react";
-import {CalendarDays,CheckCircle2,Clock3,History,RefreshCw,ShieldCheck,UserCheck,UserX} from "lucide-react";
+import {CalendarDays,CheckCircle2,Clock3,History,RefreshCw,ShieldCheck,UserCheck,UserX,Users} from "lucide-react";
 import {useAuth} from "../../lib/auth/AuthProvider";
 import {can} from "../../lib/auth/permissions";
 import {supabase} from "../../lib/supabase/client";
@@ -11,27 +11,43 @@ type AttendanceSession={id:string;student_id:string;attendance_date:string;check
 type AttendanceEvent={id:string;student_id:string;event_type:"IN"|"OUT";source:"manual"|"rfid";occurred_at:string;student_number_snapshot:string;student_name_snapshot:string};
 type AttendanceAdjustment={id:string;session_id:string;previous_check_in_at:string;new_check_in_at:string;previous_check_out_at:string|null;new_check_out_at:string|null;reason:string;created_at:string};
 
-function localDateValue(date=new Date()){
-  const year=date.getFullYear();const month=String(date.getMonth()+1).padStart(2,"0");const day=String(date.getDate()).padStart(2,"0");
-  return year+"-"+month+"-"+day;
+function dateForTimezone(timeZone:string){
+  const parts=new Intl.DateTimeFormat("en-CA",{timeZone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const part=(type:string)=>parts.find(item=>item.type===type)?.value??"";
+  return part("year")+"-"+part("month")+"-"+part("day");
 }
-function formatTime(value:string|null){
-  return value?new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit"}).format(new Date(value)):"—";
+function formatTime(value:string|null,timeZone:string){
+  return value?new Intl.DateTimeFormat(undefined,{timeZone,hour:"2-digit",minute:"2-digit"}).format(new Date(value)):"—";
 }
-function toLocalDateTime(value:string|null){
+function toLocalDateTime(value:string|null,timeZone:string){
   if(!value)return "";
-  const date=new Date(value);const pad=(n:number)=>String(n).padStart(2,"0");
-  return date.getFullYear()+"-"+pad(date.getMonth()+1)+"-"+pad(date.getDate())+"T"+pad(date.getHours())+":"+pad(date.getMinutes());
+  const parts=new Intl.DateTimeFormat("en-CA",{timeZone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(value));
+  const part=(type:string)=>parts.find(item=>item.type===type)?.value??"";
+  return part("year")+"-"+part("month")+"-"+part("day")+"T"+part("hour")+":"+part("minute");
+}
+function fromLocalDateTime(value:string,timeZone:string){
+  const [datePart,timePart]=value.split("T");const [year,month,day]=datePart.split("-").map(Number);const [hour,minute]=timePart.split(":").map(Number);
+  const target=Date.UTC(year,month-1,day,hour,minute);let guess=target;
+  for(let attempt=0;attempt<4;attempt+=1){
+    const parts=new Intl.DateTimeFormat("en-CA",{timeZone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(guess));
+    const part=(type:string)=>Number(parts.find(item=>item.type===type)?.value??0);
+    const observed=Date.UTC(part("year"),part("month")-1,part("day"),part("hour"),part("minute"));
+    const difference=target-observed;if(difference===0)break;guess+=difference;
+  }
+  const result=new Date(guess);
+  if(toLocalDateTime(result.toISOString(),timeZone)!==value)throw new Error("That local time does not exist in the institution time zone.");
+  return result.toISOString();
 }
 
 export function AttendancePage(){
   const {activeMembership}=useAuth();
   const institutionId=activeMembership?.institution_id;
+  const institutionTimezone=activeMembership?.institutions?.timezone??"UTC";
   const canWrite=can(activeMembership?.role,"attendance:write");
   const canCorrect=can(activeMembership?.role,"attendance:approve-correction");
   const [classes,setClasses]=useState<ClassOption[]>([]);
   const [selectedClassId,setSelectedClassId]=useState("");
-  const [selectedDate,setSelectedDate]=useState(localDateValue);
+  const [selectedDate,setSelectedDate]=useState(()=>dateForTimezone("UTC"));
   const [students,setStudents]=useState<StudentRow[]>([]);
   const [sessions,setSessions]=useState<AttendanceSession[]>([]);
   const [events,setEvents]=useState<AttendanceEvent[]>([]);
@@ -47,6 +63,8 @@ export function AttendancePage(){
   const [correctionOut,setCorrectionOut]=useState("");
   const [correctionReason,setCorrectionReason]=useState("");
   const [savingCorrection,setSavingCorrection]=useState(false);
+
+  useEffect(()=>{setSelectedDate(dateForTimezone(institutionTimezone));},[institutionTimezone]);
 
   useEffect(()=>{
     let alive=true;
@@ -93,8 +111,8 @@ export function AttendancePage(){
   },[institutionId,selectedClassId,selectedDate,reloadKey]);
 
   const sessionByStudent=useMemo(()=>new Map(sessions.map(session=>[session.student_id,session])),[sessions]);
-  const checkedInCount=sessions.filter(session=>session.status==="checked_in"||session.status==="completed").length;
-  const completedCount=sessions.filter(session=>session.status==="completed").length;
+  const checkedInCount=students.filter(student=>{const status=sessionByStudent.get(student.id)?.status;return status==="checked_in"||status==="completed";}).length;
+  const completedCount=students.filter(student=>sessionByStudent.get(student.id)?.status==="completed").length;
   const pendingCount=Math.max(0,students.length-checkedInCount);
 
   async function markAttendance(student:StudentRow,eventType:"IN"|"OUT"){
@@ -120,7 +138,7 @@ export function AttendancePage(){
   }
 
   function openCorrection(session:AttendanceSession){
-    setCorrectionTarget(session);setCorrectionIn(toLocalDateTime(session.check_in_at));setCorrectionOut(toLocalDateTime(session.check_out_at));setCorrectionReason("");setError("");setNotice("");
+    setCorrectionTarget(session);setCorrectionIn(toLocalDateTime(session.check_in_at,institutionTimezone));setCorrectionOut(toLocalDateTime(session.check_out_at,institutionTimezone));setCorrectionReason("");setError("");setNotice("");
   }
   async function saveCorrection(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
@@ -129,8 +147,8 @@ export function AttendancePage(){
     setSavingCorrection(true);setError("");
     const {data,error:rpcError}=await supabase.rpc("correct_attendance_session",{
       _session_id:correctionTarget.id,
-      _new_check_in_at:new Date(correctionIn).toISOString(),
-      _new_check_out_at:correctionOut?new Date(correctionOut).toISOString():null,
+      _new_check_in_at:fromLocalDateTime(correctionIn,institutionTimezone),
+      _new_check_out_at:correctionOut?fromLocalDateTime(correctionOut,institutionTimezone):null,
       _reason:correctionReason.trim(),
     });
     setSavingCorrection(false);
@@ -147,22 +165,21 @@ export function AttendancePage(){
 
     {error&&<div className="records-error" role="alert">{error}</div>}{notice&&<div className="records-notice" role="status">{notice}</div>}
     <div className="attendance-summary">
-      <div className="attendance-stat"><span><UsersIcon/></span><div><strong>{students.length}</strong><small>Active students</small></div></div>
+      <div className="attendance-stat"><span><Users size={17}/></span><div><strong>{students.length}</strong><small>Active students</small></div></div>
       <div className="attendance-stat"><span><UserCheck size={17}/></span><div><strong>{checkedInCount}</strong><small>Checked in</small></div></div>
       <div className="attendance-stat"><span><CheckCircle2 size={17}/></span><div><strong>{completedCount}</strong><small>Checked out</small></div></div>
       <div className="attendance-stat"><span><UserX size={17}/></span><div><strong>{pendingCount}</strong><small>Not checked in</small></div></div>
     </div>
 
     <div className="attendance-table-card"><div className="attendance-card-heading"><div><strong>Class register</strong><p>{classes.find(item=>item.id===selectedClassId)?.name??"Select a class"} · {selectedDate}</p></div><span className="attendance-live-label"><i/> Database-backed</span></div>
-      {loadingClasses||loading?<div className="attendance-empty" role="status">Loading attendance records…</div>:classes.length===0?<div className="attendance-empty">No active classes are available to this account.</div>:students.length===0?<div className="attendance-empty">No active students are assigned to this class.</div>:<div className="records-table-wrap"><table className="records-table attendance-table"><thead><tr><th>STUDENT</th><th>STATUS</th><th>CHECK IN</th><th>CHECK OUT</th><th>ACTION</th></tr></thead><tbody>{students.map(student=>{const session=sessionByStudent.get(student.id);const status=session?.status??"not_started";return <tr key={student.id}><td><strong>{student.full_name}</strong><small className="attendance-student-number">{student.student_number}</small></td><td><span className={"records-status records-status--"+(status==="completed"?"active":status==="checked_in"?"warning":"inactive")}>{status==="completed"?"Completed":status==="checked_in"?"Checked in":"Not marked"}</span></td><td>{formatTime(session?.check_in_at??null)}</td><td>{formatTime(session?.check_out_at??null)}</td><td><div className="attendance-row-actions">{canWrite&&status!=="completed"&&<button className="button button-primary button-small" disabled={busyStudentId===student.id} onClick={()=>void markAttendance(student,status==="checked_in"?"OUT":"IN")}>{busyStudentId===student.id?"Saving…":status==="checked_in"?"Mark OUT":"Mark IN"}</button>}{canCorrect&&session&&status!=="not_started"&&<button className="records-action" onClick={()=>openCorrection(session)}>Correct</button>}</div></td></tr>;})}</tbody></table></div>}
+      {loadingClasses||loading?<div className="attendance-empty" role="status">Loading attendance records…</div>:classes.length===0?<div className="attendance-empty">No active classes are available to this account.</div>:students.length===0?<div className="attendance-empty">No active students are assigned to this class.</div>:<div className="records-table-wrap"><table className="records-table attendance-table"><thead><tr><th>STUDENT</th><th>STATUS</th><th>CHECK IN</th><th>CHECK OUT</th><th>ACTION</th></tr></thead><tbody>{students.map(student=>{const session=sessionByStudent.get(student.id);const status=session?.status??"not_started";return <tr key={student.id}><td><strong>{student.full_name}</strong><small className="attendance-student-number">{student.student_number}</small></td><td><span className={"records-status records-status--"+(status==="completed"?"active":status==="checked_in"?"warning":"inactive")}>{status==="completed"?"Completed":status==="checked_in"?"Checked in":"Not marked"}</span></td><td>{formatTime(session?.check_in_at??null,institutionTimezone)}</td><td>{formatTime(session?.check_out_at??null,institutionTimezone)}</td><td><div className="attendance-row-actions">{canWrite&&status!=="completed"&&<button className="button button-primary button-small" disabled={busyStudentId===student.id} onClick={()=>void markAttendance(student,status==="checked_in"?"OUT":"IN")}>{busyStudentId===student.id?"Saving…":status==="checked_in"?"Mark OUT":"Mark IN"}</button>}{canCorrect&&session&&status!=="not_started"&&<button className="records-action" onClick={()=>openCorrection(session)}>Correct</button>}</div></td></tr>;})}</tbody></table></div>}
       <div className="attendance-card-footnote"><ShieldCheck size={14}/><span>Manual attendance is restricted to assigned faculty and MFA-verified administrators. Direct browser writes are blocked by database policy.</span></div>
     </div>
 
-    <div className="attendance-history-grid"><section className="attendance-history-card"><div className="attendance-card-heading"><div><strong><History size={15}/> Event history</strong><p>Immutable IN/OUT events for the selected class and date.</p></div><span>{events.length} events</span></div>{events.length===0?<div className="attendance-empty attendance-empty--compact">No attendance events recorded for this date.</div>:<div className="attendance-event-list">{events.map(item=><div className="attendance-event" key={item.id}><span className={"attendance-event-type attendance-event-type--"+item.event_type.toLowerCase()}>{item.event_type}</span><div><strong>{item.student_name_snapshot}</strong><small>{item.student_number_snapshot} · {item.source==="rfid"?"RFID reader":"Manual entry"}</small></div><time>{formatTime(item.occurred_at)}</time></div>)}</div>}</section>
-      <section className="attendance-history-card"><div className="attendance-card-heading"><div><strong><Clock3 size={15}/> Correction history</strong><p>Before/after values and administrator reasons.</p></div><span>{adjustments.length} changes</span></div>{adjustments.length===0?<div className="attendance-empty attendance-empty--compact">No corrections have been made.</div>:<div className="attendance-adjustment-list">{adjustments.map(item=>{const session=sessions.find(row=>row.id===item.session_id);return <article key={item.id}><strong>{session?.student_name_snapshot??"Student record"}</strong><small>{formatTime(item.previous_check_in_at)} → {formatTime(item.new_check_in_at)} check-in · {formatTime(item.previous_check_out_at)} → {formatTime(item.new_check_out_at)} check-out</small><p>{item.reason}</p><time>{new Date(item.created_at).toLocaleString()}</time></article>;})}</div>}</section></div>
+    <div className="attendance-history-grid"><section className="attendance-history-card"><div className="attendance-card-heading"><div><strong><History size={15}/> Event history</strong><p>Immutable IN/OUT events for the selected class and date.</p></div><span>{events.length} events</span></div>{events.length===0?<div className="attendance-empty attendance-empty--compact">No attendance events recorded for this date.</div>:<div className="attendance-event-list">{events.map(item=><div className="attendance-event" key={item.id}><span className={"attendance-event-type attendance-event-type--"+item.event_type.toLowerCase()}>{item.event_type}</span><div><strong>{item.student_name_snapshot}</strong><small>{item.student_number_snapshot} · {item.source==="rfid"?"RFID reader":"Manual entry"}</small></div><time>{formatTime(item.occurred_at,institutionTimezone)}</time></div>)}</div>}</section>
+      <section className="attendance-history-card"><div className="attendance-card-heading"><div><strong><Clock3 size={15}/> Correction history</strong><p>Before/after values and administrator reasons.</p></div><span>{adjustments.length} changes</span></div>{adjustments.length===0?<div className="attendance-empty attendance-empty--compact">No corrections have been made.</div>:<div className="attendance-adjustment-list">{adjustments.map(item=>{const session=sessions.find(row=>row.id===item.session_id);return <article key={item.id}><strong>{session?.student_name_snapshot??"Student record"}</strong><small>{formatTime(item.previous_check_in_at,institutionTimezone)} → {formatTime(item.new_check_in_at,institutionTimezone)} check-in · {formatTime(item.previous_check_out_at,institutionTimezone)} → {formatTime(item.new_check_out_at,institutionTimezone)} check-out</small><p>{item.reason}</p><time>{new Date(item.created_at).toLocaleString()}</time></article>;})}</div>}</section></div>
 
     {correctionTarget&&<div className="attendance-modal-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setCorrectionTarget(null);}}><form className="attendance-correction-modal" role="dialog" aria-modal="true" aria-labelledby="attendance-correction-title" onSubmit={saveCorrection}><div className="attendance-modal-heading"><div><div className="eyebrow">AUDITED CORRECTION</div><h2 id="attendance-correction-title">Correct attendance</h2><p>{correctionTarget.student_name_snapshot} · {correctionTarget.student_number_snapshot}</p></div><button type="button" className="icon-button" aria-label="Close correction" onClick={()=>setCorrectionTarget(null)}>×</button></div><label>Correct check-in<input type="datetime-local" required value={correctionIn} onChange={event=>setCorrectionIn(event.target.value)}/></label><label>Correct check-out<input type="datetime-local" value={correctionOut} onChange={event=>setCorrectionOut(event.target.value)}/></label><label>Reason for correction<textarea required minLength={10} maxLength={500} rows={3} value={correctionReason} onChange={event=>setCorrectionReason(event.target.value)} placeholder="Explain why the original attendance times need to change."/></label><p className="attendance-correction-warning">The original events are preserved. This creates a separate adjustment record and audit entry.</p><div className="attendance-modal-actions"><button type="button" className="button button-secondary" onClick={()=>setCorrectionTarget(null)}>Cancel</button><button className="button button-primary" disabled={savingCorrection}>{savingCorrection?"Saving…":"Save correction"}</button></div></form></div>}
   </section>;
 }
 
-function UsersIcon(){return <CalendarDays size={17}/>;}
