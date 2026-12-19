@@ -3,6 +3,8 @@
 This is the documentation home for the Attendly Web application. It is intentionally separate from the hardware/firmware repository.
 
 ## Product and experience
+- [Current project status](PROJECT_STATUS.md)
+- [Existing RFID prototype and migration boundary](EXISTING_SYSTEM_INTEGRATION.md)
 - [Product requirements](../PRODUCT.md)
 - [Design system](../DESIGN.md)
 - [UX and interaction specification](UX_SPEC.md)
