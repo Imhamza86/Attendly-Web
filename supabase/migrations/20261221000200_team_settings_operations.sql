@@ -38,10 +38,10 @@ begin
   select
     m.id,
     m.user_id,
-    coalesce(u.email, ''),
-    coalesce(nullif(p.display_name, ''), ''),
-    m.role,
-    m.status,
+    coalesce(u.email, '')::text,
+    coalesce(nullif(p.display_name, ''), '')::text,
+    m.role::text,
+    m.status::text,
     m.created_at
   from public.memberships m
   join auth.users u on u.id = m.user_id
