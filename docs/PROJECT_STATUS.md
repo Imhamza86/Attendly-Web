@@ -56,7 +56,9 @@ The account still has no active institution membership. A trusted administrator 
 ### Phase 6 — reports and operations
 **Merged foundation:** database-backed Reports workspace with institution-scoped date/class filters, attendance-session summaries, daily activity bars and CSV export. Branded loader, favicon, route entrance transitions, count-up metrics, rising report bars and reduced-motion handling are merged in PR #10. CI run #50575089258 passed all three jobs.
 
-**Open:** complete the remaining reporting/reconciliation needs and operational workspaces, including Team & roles, Settings, audit viewer, notifications and meaningful Overview data sourced from the database. Overview remains explicitly labelled synthetic preview content.
+**Implemented and merged:** Team & roles includes the tenant-scoped member directory, Edge Function invitations, audited role changes and suspension/reactivation. Institution Settings uses an owner-only audited RPC for name/timezone updates. The role-scoped Audit log is read-only and shows the latest 100 institution events with search and outcome filters. Direct authenticated membership/institution writes are revoked; required Edge Function service-role grants are tracked in migrations.
+
+**Open:** notifications and broader overview/reconciliation workflows; live-test invitations, role changes, settings and audit visibility after owner onboarding. Overview remains explicitly labelled synthetic preview content.
 
 ### Phase 7 — security, accessibility and release hardening
 **Open:** hosted negative tests, independent security review, accessible interaction review, responsive QA, performance, privacy/retention approval, monitoring, backup/restore rehearsal and incident response.
@@ -82,8 +84,8 @@ Recorded hosted migrations:
 - service-role audit read grant
 - service-role RFID credential access grant
 - operator student lookup
-- team/settings operations and service-role grant reconciliation
-- audited team and institution settings operations plus narrowly scoped service-role grants for invitation/audit Edge Functions
+- team/settings operations
+- service-role grant reconciliation
 
 Observed public tables (18): profiles, institutions, memberships, audit_events, invitation_rate_limits, classes, students, faculty_class_assignments, rfid_credentials, rfid_credential_rate_limits, attendance_sessions, attendance_events, attendance_adjustments, devices, device_credentials, device_admin_rate_limits, device_scan_requests and device_scan_rate_limits. RLS is enabled on all 18.
 
