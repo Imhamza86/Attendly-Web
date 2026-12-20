@@ -1,6 +1,6 @@
 # Attendly quality assurance strategy
 
-**Status:** Test plan; no application implementation or test results are claimed by this document.
+**Status:** Test strategy. Phase 4 pgTAP coverage is implemented in PR #8; the current CI run is the source of truth for pass/fail. Hosted and hardware-in-loop checks remain unperformed.
 
 ## 1. Quality gates
 
@@ -23,6 +23,7 @@
 ### Database/integration tests
 - RLS for anonymous, authenticated, each role, cross-institution and removed membership.
 - SQL constraints and transaction functions.
+- Phase 4 session state transitions, duplicate/replay handling, current-local-date manual recording, faculty assignment scope, AAL2 admin access, same-session-date corrections, audit attribution and append-only triggers.
 - Parallel scan requests for same student/day.
 - Same request ID replay returns original result.
 - Credential rotation/revocation.

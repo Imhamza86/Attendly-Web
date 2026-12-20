@@ -38,6 +38,14 @@ describe("Attendly application shell",()=>{
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("opens the database-backed attendance workspace",()=>{
+    render(<MemoryRouter><App/></MemoryRouter>);
+    fireEvent.click(screen.getByRole("link",{name:/attendance/i}));
+    expect(screen.getByRole("heading",{name:"Attendance"})).toBeInTheDocument();
+    expect(screen.getByText(/connect the development supabase project/i)).toBeInTheDocument();
+    expect(screen.getByText(/no demo attendance is shown/i)).toBeInTheDocument();
+  });
+
   it("opens the institution-scoped students workspace",()=>{
     render(<MemoryRouter><App/></MemoryRouter>);
     fireEvent.click(screen.getByRole("link",{name:/students/i}));

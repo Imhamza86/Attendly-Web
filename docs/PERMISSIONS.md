@@ -1,6 +1,6 @@
 # Attendly role and permission matrix
 
-**Status:** Baseline implemented for Phase 2 identity and Phase 3 core-record tables; not yet fully verified against a hosted project. Final role policy still requires institution-owner approval. Attendance, devices, exports and operational capabilities remain proposed.
+**Status:** Phase 2 identity and Phase 3 core-record baselines are implemented. Phase 4 attendance permissions are implemented in PR #8 and await final CI verification; hosted RLS remains unverified. Final role policy still requires institution-owner approval.
 
 ## 1. Rules
 
@@ -24,8 +24,9 @@ Legend: **Yes** = permitted within institution/resource scope; **Scoped** = assi
 | Create/edit/archive students | Yes | Yes | No | No | No |
 | Create/archive classes and manage faculty assignments | Yes | Yes | No | No | No |
 | Assign/revoke RFID card | Yes | Yes | No | No | No |
-| View attendance | Yes | Yes | Scoped | Operational minimal | Scoped |
-| Manual attendance correction | Yes | Yes | Request | No | No |
+| View attendance | Yes (AAL2) | Yes (AAL2) | Scoped | Operational minimal | Scoped |
+| Record manual IN/OUT | Yes (AAL2) | Yes (AAL2) | Assigned classes only | No | No |
+| Manual attendance correction | Yes (AAL2) | Yes (AAL2) | No (request workflow not implemented) | No | No |
 | Approve correction | Yes | Yes | No | No | No |
 | View reports | Yes | Yes | Scoped | No | Scoped |
 | Export attendance | Yes | Yes | Scoped/limited | No | Scoped/approved |
@@ -48,6 +49,7 @@ Legend: **Yes** = permitted within institution/resource scope; **Scoped** = assi
 - Faculty queries must enforce assigned class IDs in the database/API, not merely filter in the browser.
 - Operator card lookup must return the minimum information needed for attendance operations; this endpoint is not implemented, so operators currently have no student-table read access.
 - Faculty assignment management is owner/admin-only and requires AAL2; faculty can read only classes and students covered by active assignments.
+- Manual attendance is limited server-side to the institution's current local date; faculty must be assigned to the class. Admin/owner writes and corrections require AAL2. The database, not the UI, enforces these boundaries.
 - Auditor is read-only; no mutation or export by default unless explicitly granted.
 - Export permissions are narrower than ordinary read access where bulk extraction increases risk.
 - Removed/suspended members must lose access promptly; test active-session revocation and RLS policy behaviour.

@@ -1,6 +1,6 @@
 # Attendly API contract
 
-**Status:** Proposed contract. Endpoint paths and schemas are implementation targets, not live services.
+**Status:** REST endpoint paths remain proposed. Phase 4 database RPCs are implemented in PR #8 and await final CI verification; no hosted migration or live service deployment is claimed.
 
 ## 1. General rules
 
@@ -66,7 +66,17 @@ Messages are safe for users. Detailed diagnostics belong in redacted server logs
 
 The API may be implemented as server functions rather than a standalone REST server, provided contracts and authorization semantics remain explicit.
 
-## 4. Device scan endpoint
+## 4. Implemented database RPCs (Phase 4 PR #8)
+
+The current application uses Supabase RPCs for the attendance write paths; the REST paths above remain a future API facade.
+
+- `record_manual_attendance(_institution_id, _student_id, _event_type, _occurred_at, _idempotency_key)`: resolves the student's current class server-side, requires an active institution membership, permits assigned faculty or AAL2 owner/admin, and rejects manual timestamps outside the institution's current local date. The underlying event processor enforces idempotency, event ordering, student/class activity and transaction locking.
+- `correct_attendance_session(_session_id, _new_check_in_at, _new_check_out_at, _reason)`: owner/admin AAL2 only; requires an existing checked-in session, a 10–500 character reason, valid time ordering and timestamps on the session's institutional date. It appends a before/after adjustment and audit event.
+- `record_attendance_event(...)`: trusted service-role-only processor reserved for device ingestion; authenticated browser roles cannot execute it directly.
+
+RPC result statuses include `accepted`, `duplicate`, `conflict`, `invalid_request`, `invalid_time`, `invalid_correction`, `student_unavailable`, `class_unavailable`, `institution_unavailable` and `not_authorised`. The UI maps these to safe user-facing messages.
+
+## 5. Device scan endpoint
 
 `POST /api/v1/device/scans`
 
@@ -113,7 +123,7 @@ Rejection:
 }
 ```
 
-## 5. Error codes
+## 6. Error codes
 
 | Code | Meaning | Device action |
 |---|---|---|
@@ -133,7 +143,7 @@ Rejection:
 
 Transport errors and timeouts are not successful outcomes. The device must not show green/success unless it receives a valid accepted response for the same request ID.
 
-## 6. HTTP status mapping
+## 7. HTTP status mapping
 
 - 200: accepted or idempotently replayed prior result.
 - 400: invalid request.
@@ -147,7 +157,7 @@ Transport errors and timeouts are not successful outcomes. The device must not s
 
 Exact mapping may vary by managed provider; keep stable machine-readable error codes.
 
-## 7. Pagination, filtering and exports
+## 8. Pagination, filtering and exports
 
 - Maximum page size: proposed 100; enforce server-side.
 - Date filters use explicit `from`, `to` institutional dates and institution timezone.
