@@ -17,7 +17,7 @@ A secure, institution-scoped attendance workspace connecting staff operations, a
 
 ---
 
-> **Release status — 21 December 2026:** the web application is deployed to Vercel and its latest recorded production build is READY. The hosted Supabase database migrations and four Edge Functions are deployed. The latest main-branch CI run passed all three jobs. However, sign-in redirect/onboarding and live end-to-end acceptance are still open. The deployment may be protected by Vercel access controls; do not treat the URL as publicly accessible until that protection is intentionally configured and tested. **Do not enter real student data yet.**
+> **Release status — 21 December 2026:** the web application is deployed to Vercel; the latest production deployment is READY and production SSO protection is limited to preview deployments. Eleven Supabase migrations and four Edge Functions are hosted. Main CI run [#104](https://github.com/Imhamza86/Attendly-Web/actions/runs/50666264912) passed all three jobs. Owner-bootstrap and operator-lookup code is merged, but Auth URL/email-template configuration, owner authorization, first institution creation and live end-to-end acceptance remain open. A clean-browser reviewer test is still required. **Do not enter real student data yet.**
 
 ## What Attendly does
 
@@ -27,7 +27,7 @@ Attendly is the web platform for an RFID attendance system used by educational i
 |---|---|
 | Overview | Clearly labelled synthetic preview; not live metrics |
 | Attendance | Institution-scoped daily register, manual entries, event history and audited corrections |
-| Students | Student/class records, lifecycle controls, editing and CSV import preview |
+| Students | Student/class records, lifecycle controls, editing, CSV import preview and read-only operator lookup |
 | Classes | Institution-scoped classes and faculty assignments |
 | Devices | Device registry, provisioning, one-time credentials, rotation and revocation |
 | Reports | Database-backed session summaries, date/class filters and CSV export |
@@ -59,7 +59,8 @@ The hardware companion repository is separate: [RFID-Smart-Attendance-System](ht
 
 ### Merged web capabilities
 
-- Phase 2 identity, institution membership, invitation hardening and MFA gate.
+- Phase 2 identity, institution membership, invitation hardening, MFA gate and MFA-protected first-institution owner bootstrap UI.
+- Phase 3 minimal operator student lookup through a tenant-checked read-only RPC; direct student-table access and write permissions remain denied to operators.
 - Phase 3 institution-scoped classes, students, faculty assignments, RFID credential lifecycle, CSV import preview and editing.
 - Phase 4 atomic attendance sessions, IN/OUT event history, idempotency, manual attendance and audited corrections.
 - Phase 5 device registry, one-time per-device credentials, rotation/revocation, secure scan ingest and Devices workspace.
@@ -68,23 +69,23 @@ The hardware companion repository is separate: [RFID-Smart-Attendance-System](ht
 ### Hosted environment observed
 
 - Supabase project: active/healthy.
-- Ten hosted migrations recorded, including the eight product migrations and two service-role grant adjustments.
+- Eleven hosted migrations recorded, including the operator student lookup migration and the two service-role grant adjustments.
 - Eighteen public tables observed; RLS is enabled on all eighteen.
 - Four Edge Functions are ACTIVE: `invite-member`, `manage-rfid-credential`, `manage-device` and `attendance-scan`.
-- Latest recorded main CI run: [Attendly CI run #86](https://github.com/Imhamza86/Attendly-Web/actions/runs/50575262729) — frontend typecheck/lint/tests/build, database migration/RLS tests and Edge Function typecheck/tests all succeeded.
+- Latest recorded main CI run: [Attendly CI run #104](https://github.com/Imhamza86/Attendly-Web/actions/runs/50666264912) — frontend typecheck/lint/tests/build, database migration/RLS tests and Edge Function typecheck/tests all succeeded.
 - Vercel deployment: [Attendly Web](https://attendly-web-imhamza86.vercel.app). The deployment status was READY at the last verification.
 
 These are deployment and CI observations, not proof of a fully accepted user journey. The hosted institution and membership tables currently have no institution/member rows, so the staff workspace is not yet onboarded with a real institution.
 
 ### Remaining release gates
 
-1. Correct Supabase Auth URL Configuration so magic links return to the Vercel origin; the localhost redirect report remains unresolved. Do not repeatedly request emails while rate-limited.
-2. Complete secure owner bootstrap, MFA enrollment/challenge and first institution creation without bypassing the app-metadata/AAL2 authorization gate.
-3. Finish operator student lookup and the remaining Team, Settings and operations workflows in roadmap order.
+1. Correct Supabase Auth URL Configuration and the Magic Link template (`{{ .RedirectTo }}`); the localhost redirect report remains unverified. Do not repeatedly request emails while rate-limited.
+2. Merge `can_create_institution=true` into the intended owner's trusted app_metadata, complete TOTP enrollment/challenge and create the first institution through the guarded UI/RPC.
+3. Live-verify operator lookup, student/class CRUD, CSV validation and tenant isolation after onboarding; finish Team, Settings and operations workflows in roadmap order.
 4. Verify Edge Function secrets, including the RFID HMAC secret, without exposing values in source control or chat.
-5. Run live auth, invitation, CRUD, attendance, report export and device-scan acceptance tests.
+5. Complete live invitation, attendance, report export and device-scan acceptance tests.
 6. Complete security, privacy, accessibility, backup/restore, monitoring and release checklist reviews.
-7. Confirm Vercel Deployment Protection/access policy and test the intended reviewer-facing URL.
+7. Test the production URL from a clean browser; preview deployments remain SSO-protected while production is configured for public access.
 
 No production-readiness, security certification, physical RFID integration or hardware-in-loop claim is made.
 
@@ -114,6 +115,8 @@ npm run db:test
 - [Implementation roadmap](docs/ROADMAP.md)
 - [Live project status and evidence](docs/PROJECT_STATUS.md)
 - [RFID device protocol](docs/RFID_PROTOCOL.md)
+- [Supabase Auth and owner bootstrap setup](docs/AUTH_SETUP.md)
+- [Companion hardware integration](docs/HARDWARE_INTEGRATION.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Data model](docs/DATA_MODEL.md)
 - [Permissions](docs/PERMISSIONS.md)
