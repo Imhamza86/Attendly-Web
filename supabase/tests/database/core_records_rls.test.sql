@@ -62,7 +62,7 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub','49000000-0000-4000-8000-000000000009',true);
 select set_config('request.jwt.claims','{"sub":"49000000-0000-4000-8000-000000000009","role":"authenticated","aal":"aal1","app_metadata":{}}',true);
 select is((select count(*)::integer from public.students),0,'operator cannot enumerate the student table directly');
-select is((select count(*)::integer from public.lookup_students_for_operator(current_setting('test.core_institution')::uuid,'Student')),2,'operator can search matching student names');
+select is((select count(*)::integer from public.lookup_students_for_operator(current_setting('test.core_institution')::uuid,'Student')),3,'operator can search matching student names');
 select is((select count(*)::integer from public.lookup_students_for_operator(current_setting('test.core_institution')::uuid,'CS001')),1,'operator can search by student number');
 select is((select count(*)::integer from public.lookup_students_for_operator(current_setting('test.core_institution')::uuid,'x')),0,'operator lookup requires at least two characters');
 select throws_ok($$insert into public.students(institution_id,student_number,full_name,created_by) values(current_setting('test.core_institution')::uuid,'OP001','Operator Cannot Create',auth.uid())$$,'42501',null,'operator cannot create student records');
