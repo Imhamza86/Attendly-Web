@@ -28,3 +28,6 @@ verify_jwt = true
 
 [functions.manage-rfid-credential]
 verify_jwt = true
+
+[functions.manage-device]
+verify_jwt = true
