@@ -48,9 +48,9 @@ export function ReportsPage(){
     if(loadError){setError("Attendance report could not be loaded. Check your access and try again.");setRows([]);}
     else{setRows((data??[]) as SessionRow[]);setLoaded(true);}
     setLoading(false);
-  }
+  },[institutionId,from,to,classId]);
 
-  useEffect(()=>{void loadReport();},[institutionId]);
+  useEffect(()=>{void loadReport();},[loadReport]);
 
   const daily=useMemo(()=>{
     const map=new Map<string,number>();
