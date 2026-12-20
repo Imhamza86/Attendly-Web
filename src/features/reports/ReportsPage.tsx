@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useState,type CSSProperties} from "react";
+import {useCallback,useEffect,useMemo,useState,type CSSProperties} from "react";
 import {Activity,CalendarDays,Download,RefreshCw,Users} from "lucide-react";
 import {useAuth} from "../../lib/auth/AuthProvider";
 import {supabase} from "../../lib/supabase/client";
@@ -38,7 +38,7 @@ export function ReportsPage(){
     return()=>{alive=false;};
   },[institutionId]);
 
-  async function loadReport(){
+  const loadReport=useCallback(async()=>{
     if(!supabase||!institutionId)return;
     if(from>to){setError("The start date must be on or before the end date.");return;}
     setLoading(true);setError("");
