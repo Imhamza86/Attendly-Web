@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(27);
+select plan(48);
 
 insert into auth.users(id,instance_id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
 values
@@ -27,6 +27,11 @@ insert into public.classes(id,institution_id,name,division,academic_year) values
 ('86000000-0000-4000-8000-000000000006',current_setting('test.device_institution')::uuid,'Electronics','B','2026-2027');
 insert into public.faculty_class_assignments(institution_id,class_id,user_id,created_by)
 values(current_setting('test.device_institution')::uuid,'85000000-0000-4000-8000-000000000005','82000000-0000-4000-8000-000000000002','81000000-0000-4000-8000-000000000001');
+insert into public.students(id,institution_id,student_number,full_name,class_id,created_by)
+values('87000000-0000-4000-8000-000000000007',current_setting('test.device_institution')::uuid,'DEV001','Device Test Student','85000000-0000-4000-8000-000000000005','81000000-0000-4000-8000-000000000001');
+insert into public.rfid_credentials(institution_id,student_id,uid_fingerprint,created_by)
+values(current_setting('test.device_institution')::uuid,'87000000-0000-4000-8000-000000000007',repeat('1',64),'81000000-0000-4000-8000-000000000001');
+select set_config('test.device_card',(select id::text from public.rfid_credentials where uid_fingerprint=repeat('1',64)),true);
 
 set local role service_role;
 select set_config('test.device_one',(public.provision_device(current_setting('test.device_institution')::uuid,'NODE-01','Main Gate Reader','85000000-0000-4000-8000-000000000005','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','81000000-0000-4000-8000-000000000001')->>'device_id'),true);
@@ -35,6 +40,30 @@ select set_config('test.device_unassigned',(public.provision_device(current_sett
 reset role;
 
 select is(has_function_privilege('service_role','public.provision_device(uuid,text,text,uuid,text,uuid)','EXECUTE'),true,'service role can provision devices');
+select is(has_function_privilege('service_role','public.record_device_scan(uuid,uuid,text,uuid,uuid,timestamptz,text)','EXECUTE'),true,'service role can record device scans');
+select is(has_function_privilege('authenticated','public.record_device_scan(uuid,uuid,text,uuid,uuid,timestamptz,text)','EXECUTE'),false,'browser roles cannot record device scans');
+select is(has_function_privilege('service_role','public.consume_device_scan_rate_limit(uuid,integer)','EXECUTE'),true,'service role can consume device scan limits');
+select is(public.consume_device_scan_rate_limit(current_setting('test.device_one')::uuid,2),true,'first device scan in minute is allowed');
+select is(public.consume_device_scan_rate_limit(current_setting('test.device_one')::uuid,2),true,'second device scan in minute is allowed');
+select is(public.consume_device_scan_rate_limit(current_setting('test.device_one')::uuid,2),false,'device scan above per-minute limit is rejected');
+select set_config('test.device_event',(public.record_device_scan(current_setting('test.device_institution')::uuid,current_setting('test.device_one')::uuid,'90000000-0000-4000-8000-000000000001',current_setting('test.device_card')::uuid,'87000000-0000-4000-8000-000000000007',now()-interval '2 minutes','0.1.0')->>'event_id'),true);
+select is((select response->>'status' from public.device_scan_requests where device_id=current_setting('test.device_one')::uuid and request_id='90000000-0000-4000-8000-000000000001'),'accepted','first device scan records attendance');
+select is((select response->>'event_type' from public.device_scan_requests where device_id=current_setting('test.device_one')::uuid and request_id='90000000-0000-4000-8000-000000000001'),'IN','first device scan is IN');
+select is((public.record_device_scan(current_setting('test.device_institution')::uuid,current_setting('test.device_one')::uuid,'90000000-0000-4000-8000-000000000001',null,null,now(),'0.1.0')->>'event_id'),current_setting('test.device_event'),'same request ID replays the original event');
+select is((select count(*)::integer from public.device_scan_requests where device_id=current_setting('test.device_one')::uuid and request_id='90000000-0000-4000-8000-000000000001'),1,'same request ID is stored exactly once');
+select is((public.record_device_scan(current_setting('test.device_institution')::uuid,current_setting('test.device_one')::uuid,'90000000-0000-4000-8000-000000000002',current_setting('test.device_card')::uuid,'87000000-0000-4000-8000-000000000007',now()-interval '1 minute','0.1.0')->>'status'),'accepted','second device scan is accepted');
+select is((select response->>'event_type' from public.device_scan_requests where device_id=current_setting('test.device_one')::uuid and request_id='90000000-0000-4000-8000-000000000002'),'OUT','second device scan is OUT');
+select is((public.record_device_scan(current_setting('test.device_institution')::uuid,current_setting('test.device_one')::uuid,'90000000-0000-4000-8000-000000000003',current_setting('test.device_card')::uuid,'87000000-0000-4000-8000-000000000007',now(),'0.1.0')->>'status'),'daily_limit_reached','third device scan is rejected');
+select is((public.record_device_scan(current_setting('test.device_institution')::uuid,current_setting('test.device_one')::uuid,'90000000-0000-4000-8000-000000000004',null,null,now(),'0.1.0')->>'status'),'unknown_card','unknown card is rejected and cached');
+select is((public.record_device_scan(current_setting('test.device_institution')::uuid,current_setting('test.device_one')::uuid,'90000000-0000-4000-8000-000000000004',current_setting('test.device_card')::uuid,'87000000-0000-4000-8000-000000000007',now(),'0.1.0')->>'status'),'unknown_card','unknown-card retry replays the original rejection');
+select is((public.record_device_scan(current_setting('test.device_institution')::uuid,current_setting('test.device_two')::uuid,'90000000-0000-4000-8000-000000000005',current_setting('test.device_card')::uuid,'87000000-0000-4000-8000-000000000007',now(),'0.1.0')->>'status'),'class_mismatch','class-assigned reader rejects another class');
+select is((public.record_device_scan(current_setting('test.device_institution')::uuid,current_setting('test.device_one')::uuid,'90000000-0000-4000-8000-000000000006',current_setting('test.device_card')::uuid,'87000000-0000-4000-8000-000000000007',now()-interval '10 minutes','0.1.0')->>'status'),'invalid_time','stale device timestamp is rejected');
+update public.rfid_credentials set status='revoked',revoked_at=now(),modified_by='81000000-0000-4000-8000-000000000001'
+ where id=current_setting('test.device_card')::uuid;
+select is((public.record_device_scan(current_setting('test.device_institution')::uuid,current_setting('test.device_one')::uuid,'90000000-0000-4000-8000-000000000007',current_setting('test.device_card')::uuid,'87000000-0000-4000-8000-000000000007',now(),'0.1.0')->>'status'),'inactive_card','revoked card is rejected');
+select is((select count(*)::integer from public.attendance_events where device_id=current_setting('test.device_one')::uuid and student_id='87000000-0000-4000-8000-000000000007'),2,'only one IN and one OUT event are recorded');
+select ok((select last_seen_at is not null from public.devices where id=current_setting('test.device_one')::uuid),'authenticated scan updates device last-seen timestamp');
+select is((select count(*)::integer from public.device_scan_requests where device_id=current_setting('test.device_one')::uuid),6,'all device scan outcomes are cached once');
 select is(has_function_privilege('authenticated','public.provision_device(uuid,text,text,uuid,text,uuid)','EXECUTE'),false,'browser roles cannot provision devices');
 select is(has_function_privilege('service_role','public.rotate_device_credential(uuid,uuid,text,uuid)','EXECUTE'),true,'service role can rotate device credentials');
 select is(has_function_privilege('authenticated','public.rotate_device_credential(uuid,uuid,text,uuid)','EXECUTE'),false,'browser roles cannot rotate device credentials');
