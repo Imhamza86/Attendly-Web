@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(26);
+select plan(28);
 
 insert into auth.users(id,instance_id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
 values
@@ -48,6 +48,7 @@ select is((public.record_manual_attendance(current_setting('test.attendance_inst
 select set_config('test.attendance_session_one',(select id::text from public.attendance_sessions where institution_id=current_setting('test.attendance_institution')::uuid and student_id=current_setting('test.attendance_student_one')::uuid),true);
 select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_one')::uuid,'IN',now()-interval '2 hours','owner-in-0001')->>'status'),'duplicate','same idempotency key is replay-safe');
 select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_one')::uuid,'IN',now()-interval '110 minutes','owner-in-0002')->>'status'),'duplicate','second IN is rejected as duplicate');
+select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_two')::uuid,'IN',now()-interval '2 days','owner-past-in-0001')->>'status'),'invalid_time','manual attendance cannot be backdated');
 select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_one')::uuid,'OUT',now()-interval '1 hour','owner-out-0001')->>'status'),'accepted','OUT after IN is accepted');
 select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_one')::uuid,'OUT',now()-interval '1 hour','owner-out-0002')->>'status'),'duplicate','second OUT is rejected as duplicate');
 select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_two')::uuid,'OUT',now(),'owner-out-before-in')->>'status'),'conflict','OUT without IN is rejected');
@@ -65,6 +66,7 @@ select is((public.record_manual_attendance(current_setting('test.attendance_inst
 select set_config('request.jwt.claims','{"sub":"84000000-0000-4000-8000-000000000004","role":"authenticated","aal":"aal2","app_metadata":{}}',true);
 select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_other')::uuid,'IN',now()-interval '30 minutes','admin-aal2-in-1')->>'status'),'accepted','AAL2 admin can mark attendance');
 select set_config('test.attendance_session_other',(select id::text from public.attendance_sessions where institution_id=current_setting('test.attendance_institution')::uuid and student_id=current_setting('test.attendance_student_other')::uuid),true);
+select is((public.correct_attendance_session(current_setting('test.attendance_session_one')::uuid,now()-interval '2 days',now()-interval '2 days'+interval '1 hour','Wrong date correction attempt')->>'status'),'invalid_correction','correction timestamps must stay on the session date');
 select is((public.correct_attendance_session(current_setting('test.attendance_session_one')::uuid,now()-interval '3 hours',now()-interval '2 hours','Corrected after register review')->>'status'),'accepted','AAL2 admin correction is accepted');
 select is((select count(*)::integer from public.attendance_adjustments where institution_id=current_setting('test.attendance_institution')::uuid and session_id=current_setting('test.attendance_session_one')::uuid),1,'correction creates immutable adjustment history');
 select is((select count(*)::integer from public.audit_events where institution_id=current_setting('test.attendance_institution')::uuid and action='attendance.correct' and actor_user_id='84000000-0000-4000-8000-000000000004'),1,'correction audit identifies the administrator');
