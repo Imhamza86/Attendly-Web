@@ -1,7 +1,7 @@
 # Attendly-Web project status
 
 **Last reviewed:** 21 December 2026  
-**Current delivery position:** Phase 2 owner-bootstrap UI and Phase 3 operator lookup are now merged; Phases 4–5 web capabilities and the first Phase 6 reports/branding/motion batch are merged. Eleven hosted Supabase migrations and four Edge Functions are deployed. Vercel production is READY with SSO protection limited to preview deployments. Auth URL/template configuration, owner app-metadata authorization, first institution creation and live end-to-end acceptance remain release blockers.
+**Current delivery position:** Phase 2 owner-bootstrap UI, Phase 3 operator lookup, and Phase 6 Team/Settings workspaces are implemented on the current feature branch; Phases 4–5 web capabilities and the first Phase 6 reports/branding/motion batch are merged. Eleven hosted Supabase migrations and four Edge Functions are deployed. Vercel production is READY with SSO protection limited to preview deployments. Auth URL/template configuration, owner app-metadata authorization, first institution creation and live end-to-end acceptance remain release blockers.
 
 ## 1. Current release snapshot
 
@@ -10,7 +10,7 @@
 | GitHub main CI | Run [#104](https://github.com/Imhamza86/Attendly-Web/actions/runs/50666264912) passed all 3 jobs | Continue green checks for every new PR |
 | Vercel | Latest production deployment READY at [attendly-web-imhamza86.vercel.app](https://attendly-web-imhamza86.vercel.app); root, /lookup, /reports, /attendance and /devices return HTTP 200 through Vercel verification | Clean-browser reviewer access still needs confirmation; SSO is configured for previews only |
 | Supabase project | ACTIVE_HEALTHY | Verify live user journeys |
-| Hosted migrations | 11 migration records applied | Reconcile the two service-role grant adjustments into tracked migration history |
+| Hosted migrations | 12 migration records applied | Reconcile the two service-role grant adjustments into tracked migration history |
 | Public database | 18 tables observed; all 18 have RLS enabled | Run hosted role/tenant negative tests |
 | Edge Functions | 4 ACTIVE: `invite-member`, `manage-rfid-credential`, `manage-device`, `attendance-scan` | Verify runtime secrets and live requests |
 | Auth | Invitation-only PKCE flow and privileged-role MFA gate are in code | Verify magic-link redirect/template; set trusted owner app_metadata flag; test MFA and institution bootstrap |
@@ -82,6 +82,7 @@ Recorded hosted migrations:
 - service-role audit read grant
 - service-role RFID credential access grant
 - operator student lookup
+- audited team and institution settings operations plus narrowly scoped service-role grants for invitation/audit Edge Functions
 
 Observed public tables (18): profiles, institutions, memberships, audit_events, invitation_rate_limits, classes, students, faculty_class_assignments, rfid_credentials, rfid_credential_rate_limits, attendance_sessions, attendance_events, attendance_adjustments, devices, device_credentials, device_admin_rate_limits, device_scan_requests and device_scan_rate_limits. RLS is enabled on all 18.
 
