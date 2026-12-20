@@ -6,17 +6,15 @@ export function AnimatedNumber({value,suffix="",prefix="",duration=720}:{value:n
     if(!Number.isFinite(value)){setDisplay(0);return;}
     const reduce=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches??false;
     if(reduce){setDisplay(value);return;}
+    setDisplay(0);
     const started=performance.now();
-    let timer:ReturnType<typeof setInterval>|undefined;
-    const tick=()=>{
+    const timer=setInterval(()=>{
       const progress=Math.min(1,(performance.now()-started)/duration);
       const eased=1-Math.pow(1-progress,3);
       setDisplay(Math.round(value*eased));
-      if(progress>=1&&timer)clearInterval(timer);
-    };
-    timer=setInterval(tick,16);
-    tick();
-    return()=>{if(timer)clearInterval(timer);};
+      if(progress>=1)clearInterval(timer);
+    },16);
+    return()=>clearInterval(timer);
   },[value,duration]);
   return <>{prefix}{display.toLocaleString()}{suffix}</>;
 }
