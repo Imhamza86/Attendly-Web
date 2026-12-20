@@ -32,7 +32,10 @@ function InstitutionBootstrapForm(){
       if(rpcError){
         const message=rpcError.message.toLowerCase();
         if(message.includes("duplicate")||message.includes("unique"))setError("That workspace URL is already in use. Choose a different URL.");
-        else if(message.includes("permission")||message.includes("authorized")||message.includes("aal2"))setError("This account is not approved for owner setup, or MFA verification has expired.");
+        else if(message.includes("not authorised")||message.includes("not authorized")||message.includes("aal2")||rpcError.code==="42501")setError("This account is not approved for owner setup, or MFA verification has expired.");
+        else if(message.includes("invalid institution name"))setError("Enter an institution name between 2 and 120 characters.");
+        else if(message.includes("invalid institution slug"))setError("Use a workspace URL with lowercase letters, numbers and single hyphens.");
+        else if(message.includes("timezone"))setError("Enter a valid IANA timezone, such as Asia/Kolkata or UTC.");
         else setError("The workspace could not be created. Check the details and try again.");
         return;
       }
