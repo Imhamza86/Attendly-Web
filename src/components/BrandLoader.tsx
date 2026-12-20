@@ -1,0 +1,1 @@
+export function BrandLoader(){return <main className="brand-loader" role="status" aria-label="Loading Attendly"><div className="brand-loader-mark"><span>a.</span><i/><i/><i/></div><strong>attendly</strong><small>ATTENDANCE OPERATIONS</small><span className="brand-loader-track"><i/></span><span className="sr-only">Preparing your workspace…</span></main>;}

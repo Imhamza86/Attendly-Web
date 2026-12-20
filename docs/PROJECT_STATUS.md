@@ -1,7 +1,7 @@
 # Attendly-Web project status
 
 **Last reviewed:** 2026-12-20  
-**Current phase:** Phase 5 — hardware integration and hosted readiness (web-side registry and scan ingest merged; firmware/hardware work remains separate).
+**Current phase:** Phase 6 — reports and operations (reporting workspace and shared motion/branding foundation in implementation; live backend configuration remains pending).
 
 ## Completed implementation
 - React/TypeScript/Vite shell, routing, responsive navigation, synthetic preview, theme toggle and keyboard search.
@@ -50,7 +50,7 @@
 - The separate RFID hardware repository has not been modified. Firmware integration, electrical validation and hardware-in-loop verification remain outstanding.
 - No hosted migration or Edge Function deployment has occurred; the hosted migration workflow and secrets/origin configuration remain separate release gates.
 
-## Verification status
+## Phase 6 — reports and operations (in progress)\n- Added a database-backed Reports workspace with institution-scoped date/class filters, session summaries, daily activity bars and CSV export. It queries saved attendance sessions and never substitutes synthetic values.\n- Added a branded Attendly startup/auth loader, SVG favicon, route entrance continuity, count-up metrics and rising report bars; reduced-motion preferences are respected.\n- The Overview remains clearly labelled synthetic demo content until a hosted Supabase environment is configured. Team/roles, settings, audit viewer, notifications and broader operations remain to be implemented.\n- PR/CI verification is pending; no hosted migration, Edge Function deployment or live Supabase connection has occurred.\n\n## Verification status
 - PR [#1](https://github.com/Imhamza86/Attendly-Web/pull/1) merged as `16f6bf807272225ac54b2eb24385c793a489d003`; its PR CI run [#27](https://github.com/Imhamza86/Attendly-Web/actions/runs/50495562216) passed both jobs.
 - PR [#2](https://github.com/Imhamza86/Attendly-Web/pull/2) merged as `6fe08b59815da2ece31e81e0376b25e54057d1ee`; CI run [#37](https://github.com/Imhamza86/Attendly-Web/actions/runs/50497401296) passed frontend checks and 29 pgTAP tests.
 - PR [#3](https://github.com/Imhamza86/Attendly-Web/pull/3) merged as `5150a3738e0c084a914a4cd38e94d5ba353fb2f6`; CI run [#40](https://github.com/Imhamza86/Attendly-Web/actions/runs/50498061345) passed frontend checks and 29 pgTAP tests.
