@@ -1,6 +1,6 @@
 # RFID reader protocol and firmware contract
 
-**Status:** Web-side device registry and scan endpoint are merged in PR #9 and passed PR/main CI. Firmware/ESP8266 integration, electrical validation and hardware-in-loop tests remain unperformed.
+**Status (21 December 2026):** Web-side device registry and scan endpoint are merged and hosted; the companion [RFID-Smart-Attendance-System](https://github.com/Imhamza86/RFID-Smart-Attendance-System) repository now contains ESP8266 firmware source and a green PlatformIO NodeMCU compile. Physical wiring, live device provisioning, TLS trust-anchor verification and hardware-in-loop tests remain outstanding.
 
 ## 1. Hardware assumptions
 
@@ -92,8 +92,9 @@ Offline acceptance would require a new threat model, trusted clock, signed event
 - Retain audit event for provision, assignment, rotation and revocation.
 - OTA firmware updates are out of scope until signed update integrity and rollback are designed.
 
-## 9. Hardware validation checklist
+## 9. Companion firmware and hardware validation
 
+- [x] Companion firmware source added in the separate hardware repository; PlatformIO NodeMCU compile passed in Firmware CI run #2.
 - [ ] Confirm board and pin labels with exact NodeMCU revision.
 - [ ] Confirm RC522 voltage and SPI wiring.
 - [ ] Confirm LCD backpack SDA/SCL voltage.
