@@ -96,22 +96,25 @@ declare
   record_institution uuid;
   record_id uuid;
   actor_id uuid := auth.uid();
+  device_code_value text;
   action_name text := 'device.' || lower(tg_op);
 begin
   if tg_op = 'DELETE' then
     record_institution := old.institution_id;
     record_id := old.id;
+    device_code_value := old.device_code;
     actor_id := coalesce(actor_id, old.modified_by, old.created_by);
   else
     record_institution := new.institution_id;
     record_id := new.id;
+    device_code_value := new.device_code;
     actor_id := coalesce(actor_id, new.modified_by, new.created_by);
   end if;
   insert into public.audit_events(
     institution_id, actor_user_id, action, resource_type, resource_id, outcome, metadata
   ) values (
     record_institution, actor_id, action_name, 'devices', record_id, 'success',
-    jsonb_build_object('device_code', case when tg_op = 'DELETE' then old.device_code else new.device_code end)
+    jsonb_build_object('device_code', device_code_value)
   );
   if tg_op = 'DELETE' then return old; end if;
   return new;
