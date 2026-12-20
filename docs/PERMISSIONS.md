@@ -11,6 +11,7 @@
 - Role names are not trusted from client payloads.
 - UI visibility is not an authorization boundary.
 - Sensitive actions are audited.
+- Owner/admin membership and institution operations require AAL2 in the database authorization helper, not only in the UI.
 - Owner transfer and role elevation require strong re-authentication.
 
 ## 2. Matrix
@@ -46,6 +47,9 @@ Legend: **Yes** = permitted within institution/resource scope; **Scoped** = assi
 
 - An administrator cannot promote themselves to owner.
 - Owner transfer must be explicit, re-authenticated, audited and followed by session/role review.
+- Staff invitations use the `invite-member` Edge Function; authenticated clients cannot insert or update memberships directly. Role changes and suspension/reactivation use the audited `manage_institution_membership` RPC.
+- The Team directory RPC returns email and minimal profile fields only to an active AAL2 owner/admin in the specified institution. It never exposes cross-institution members.
+- Institution name/timezone changes use the owner-only audited `update_institution_settings` RPC; direct authenticated table updates are revoked.
 - Faculty queries must enforce assigned class IDs in the database/API, not merely filter in the browser.
 - Operators use the `students:lookup` permission and `lookup_students_for_operator` RPC only. It requires an active operator membership in the supplied active institution, accepts a 2–80 character literal substring, returns at most 20 minimal rows (student number, name, class, status), and never grants direct student-table read access. Operators cannot create, edit, archive or manage RFID credentials.
 - Faculty assignment management is owner/admin-only and requires AAL2; faculty can read only classes and students covered by active assignments. Operators can search student records only through the minimal lookup RPC.

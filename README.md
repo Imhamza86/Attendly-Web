@@ -31,7 +31,7 @@ Attendly is the web platform for an RFID attendance system used by educational i
 | Classes | Institution-scoped classes and faculty assignments |
 | Devices | Device registry, provisioning, one-time credentials, rotation and revocation |
 | Reports | Database-backed session summaries, date/class filters and CSV export |
-| Team & Settings | Navigation foundations; full management workflows remain open |
+| Team & Settings | Institution-scoped member directory, email invitations, audited role/suspension controls and owner-only institution settings |
 
 ## Architecture
 
@@ -61,6 +61,7 @@ The hardware companion repository is separate: [RFID-Smart-Attendance-System](ht
 
 - Phase 2 identity, institution membership, invitation hardening, MFA gate and MFA-protected first-institution owner bootstrap UI.
 - Phase 3 minimal operator student lookup through a tenant-checked read-only RPC; direct student-table access and write permissions remain denied to operators.
+- Phase 6 Team & roles and institution Settings workspaces, backed by audited RPCs and narrowly scoped Edge Function service-role grants.
 - Phase 3 institution-scoped classes, students, faculty assignments, RFID credential lifecycle, CSV import preview and editing.
 - Phase 4 atomic attendance sessions, IN/OUT event history, idempotency, manual attendance and audited corrections.
 - Phase 5 device registry, one-time per-device credentials, rotation/revocation, secure scan ingest and Devices workspace.
@@ -69,7 +70,7 @@ The hardware companion repository is separate: [RFID-Smart-Attendance-System](ht
 ### Hosted environment observed
 
 - Supabase project: active/healthy.
-- Eleven hosted migrations recorded, including the operator student lookup migration and the two service-role grant adjustments.
+- Twelve hosted migrations recorded, including the operator student lookup migration and the two service-role grant adjustments.
 - Eighteen public tables observed; RLS is enabled on all eighteen.
 - Four Edge Functions are ACTIVE: `invite-member`, `manage-rfid-credential`, `manage-device` and `attendance-scan`.
 - Latest recorded main CI run: [Attendly CI run #104](https://github.com/Imhamza86/Attendly-Web/actions/runs/50666264912) — frontend typecheck/lint/tests/build, database migration/RLS tests and Edge Function typecheck/tests all succeeded.
@@ -81,7 +82,7 @@ These are deployment and CI observations, not proof of a fully accepted user jou
 
 1. Correct Supabase Auth URL Configuration and the Magic Link template (`{{ .RedirectTo }}`); the localhost redirect report remains unverified. Do not repeatedly request emails while rate-limited.
 2. Merge `can_create_institution=true` into the intended owner's trusted app_metadata, complete TOTP enrollment/challenge and create the first institution through the guarded UI/RPC.
-3. Live-verify operator lookup, student/class CRUD, CSV validation and tenant isolation after onboarding; finish Team, Settings and operations workflows in roadmap order.
+3. Live-verify operator lookup, student/class CRUD, CSV validation, Team invitations/role changes, Settings and tenant isolation after onboarding.
 4. Verify Edge Function secrets, including the RFID HMAC secret, without exposing values in source control or chat.
 5. Complete live invitation, attendance, report export and device-scan acceptance tests.
 6. Complete security, privacy, accessibility, backup/restore, monitoring and release checklist reviews.
