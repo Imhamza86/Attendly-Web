@@ -1,6 +1,6 @@
 # Attendly implementation roadmap
 
-**Status:** Active implementation. Phases 0–2 have implementation baselines; Phase 3 core-records database work is in progress. See [project status](PROJECT_STATUS.md) for verified CI and hosted-environment gates.
+**Status:** Active implementation. Phases 0–3 have implementation baselines; Phase 4 attendance engine and workspace are in review. See [project status](PROJECT_STATUS.md) for verified CI and hosted-environment gates.
 
 ## Phase 0 — Documentation and decisions
 **Deliverables:** Product brief, design system, architecture, data model, API/device contract, security/threat model, privacy, UX, accessibility, QA, operations and release docs.  
@@ -29,7 +29,8 @@
 ## Phase 4 — Attendance engine
 - Atomic scan function, idempotency, per-student/day lock and unique constraints.
 - Attendance register, event history, adjustments and reconciliation.
-**Gate:** First IN, second OUT, third rejected, unknown/inactive rejected, retry same ID and concurrency tests pass.
+**Current work:** PR #8 implements the session/event/adjustment schema, scoped manual and correction RPCs, RLS, append-only history and the /attendance workspace. Final CI verification is pending; hosted migration remains a separate approved step.
+**Gate:** First IN, second OUT, duplicate/replay protection, unknown/inactive rejection, current-local-date manual entry, faculty scope, AAL2 corrections, audit history and concurrency tests pass.
 
 ## Phase 5 — Device integration
 - Device registry and credential provisioning/rotation/revocation.
