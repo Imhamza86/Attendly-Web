@@ -99,11 +99,6 @@ declare
   device_code_value text;
   action_name text := 'device.' || lower(tg_op);
 begin
-  if tg_op = 'UPDATE'
-     and (to_jsonb(old) - array['last_seen_at','firmware_version','updated_at'])
-         = (to_jsonb(new) - array['last_seen_at','firmware_version','updated_at']) then
-    return new;
-  end if;
   if tg_op = 'DELETE' then
     record_institution := old.institution_id;
     record_id := old.id;
@@ -325,11 +320,7 @@ create table if not exists public.device_scan_requests (
   id uuid primary key default gen_random_uuid(),
   institution_id uuid not null references public.institutions(id) on delete restrict,
   device_id uuid not null,
-  request_id text not null check (request_id ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}
-  'Tenant-scoped RFID reader registry. Browser roles have read-only access; lifecycle changes use trusted Edge Functions.';
-comment on table public.device_credentials is
-  'Hashed, versioned, revocable per-device bearer credentials. Plaintext credentials are never stored or returned after provisioning.';
-),
+  request_id text not null check (request_id ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'),
   status text not null,
   event_id uuid references public.attendance_events(id) on delete set null,
   session_id uuid references public.attendance_sessions(id) on delete set null,
@@ -412,11 +403,7 @@ declare
 begin
   if _institution_id is null or _device_id is null
      or _request_id is null
-     or _request_id !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}
-  'Tenant-scoped RFID reader registry. Browser roles have read-only access; lifecycle changes use trusted Edge Functions.';
-comment on table public.device_credentials is
-  'Hashed, versioned, revocable per-device bearer credentials. Plaintext credentials are never stored or returned after provisioning.';
-
+     or _request_id !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
      or (_firmware_version is not null and char_length(_firmware_version) > 40) then
     return jsonb_build_object('status','invalid_request');
   end if;
