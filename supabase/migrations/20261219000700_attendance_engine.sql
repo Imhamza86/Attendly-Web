@@ -314,6 +314,9 @@ begin
    where id = _institution_id and status = 'active';
   if not found then return jsonb_build_object('status','institution_unavailable'); end if;
   event_date := (event_time at time zone institution_timezone)::date;
+  if event_date <> (now() at time zone institution_timezone)::date then
+    return jsonb_build_object('status','invalid_time');
+  end if;
 
   if not public.has_institution_role(_institution_id, array['owner','admin']) then
     if not public.has_institution_role(_institution_id, array['faculty'])
@@ -344,6 +347,7 @@ as $func$
 declare
   actor_id uuid := auth.uid();
   session_row public.attendance_sessions%rowtype;
+  institution_timezone text;
   adjustment_id uuid;
   new_status text;
 begin
@@ -353,12 +357,20 @@ begin
   if not public.has_institution_role(session_row.institution_id, array['owner','admin']) then
     return jsonb_build_object('status','not_authorised');
   end if;
+  select timezone into institution_timezone from public.institutions
+   where id = session_row.institution_id and status = 'active';
+  if not found then return jsonb_build_object('status','institution_unavailable'); end if;
+  if session_row.check_in_at is null then
+    return jsonb_build_object('status','invalid_correction');
+  end if;
   if _reason is null or char_length(btrim(_reason)) not between 10 and 500
      or _new_check_in_at is null
      or _new_check_in_at < now() - interval '30 days'
      or _new_check_in_at > now() + interval '5 minutes'
+     or (_new_check_in_at at time zone institution_timezone)::date <> session_row.attendance_date
      or (_new_check_out_at is not null and (
-       _new_check_out_at < _new_check_in_at
+       (_new_check_out_at at time zone institution_timezone)::date <> session_row.attendance_date
+       or _new_check_out_at < _new_check_in_at
        or _new_check_out_at < now() - interval '30 days'
        or _new_check_out_at > now() + interval '5 minutes'
      )) then
