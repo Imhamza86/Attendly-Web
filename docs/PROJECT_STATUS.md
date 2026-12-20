@@ -1,7 +1,7 @@
 # Attendly-Web project status
 
 **Last reviewed:** 2026-12-20  
-**Current phase:** Phase 4 — attendance engine and workspace (PR #8 in review; final CI pending).
+**Current phase:** Phase 5 — device integration (web-side registry and ingest work is next; hardware repository remains untouched).
 
 ## Completed implementation
 - React/TypeScript/Vite shell, routing, responsive navigation, synthetic preview, theme toggle and keyboard search.
@@ -12,7 +12,7 @@
 - Restricted institution bootstrap using trusted `app_metadata` and AAL2. Clients cannot assign the owner role.
 - Phase 2 invitation hardening: verified bearer token, bounded input, fail-closed authorization, atomic invitation throttling, email-verification activation and column-level profile updates.
 
-## Phase 3 implementation in progress
+## Phase 3 core records — implementation merged
 - Added migration `20261219000300_core_records.sql` for institution-scoped classes, students, time-bounded faculty/class assignments and server-only RFID credential fingerprints.
 - Added same-institution composite foreign keys, per-institution student-number uniqueness, validation constraints, audit triggers and class-scoped faculty RLS.
 - Restricted mutation grants to approved columns; faculty cannot create or modify core records.
@@ -22,22 +22,22 @@
 - Added migration `20261219000400_member_profile_visibility.sql` so AAL2 owners/admins can see only active member display profiles inside their own institution; self-only access remains for other roles.
 - Added pgTAP tests for self-profile access, faculty isolation, admin MFA enforcement and cross-tenant profile isolation.
 - Added faculty assignment management UI for owners/admins, including active faculty selection, class assignment and end-date revocation. PR #4 merged; CI run #42 passed 35 pgTAP tests and frontend/production build checks.
-- Added RFID credential management Edge Function in the current PR: validates administrator AAL2 and tenant membership, HMAC-fingerprints normalized UIDs, never returns/stores raw UIDs, supports list/issue/revoke, and applies an atomic hourly limit.
+- Added secure RFID credential issue/revoke Edge Function and admin UI; PR #5 merged as `c55e5337d8ec90a44823320ff97d80aaa44bf6c6`.
 - Added service-role-only RFID rate-limit storage and actor-attributed audit handling for service-managed issue/revoke operations.
-- Added Deno tests for UID validation and tenant-scoped HMAC fingerprinting; Edge Function typecheck/test job is being added to CI.
-- Added admin-only RFID card management UI; deployment remains blocked on the hosted function secret and app origin configuration.
-- Operator student lookup and import preview remain outstanding.
-- This phase is not complete until the hosted development migration is reviewed/applied and the remaining record workflows are implemented and tested.
+- Added Deno tests for UID validation and tenant-scoped HMAC fingerprinting; Edge Function typecheck and test checks are part of CI.
+- Added validated student CSV import preview (PR #6, merge `92760748bff90c72d1bf209571587b8b8c611464`) and admin student/class editing (PR #7, merge `25c2b085d724680ec868228fb37782a20152ba03`).
+- Operator student lookup remains outstanding; CSV import preview, record editing and RFID credential lifecycle are merged.
+- Core-record implementation is merged; hosted development migration and the remaining operator lookup workflow are still open before live use.
 
-## Phase 4 implementation in review
+## Phase 4 complete and merged
 - Added migration `20261219000700_attendance_engine.sql` for tenant-scoped daily sessions, immutable IN/OUT event history and append-only correction records.
 - Added server-side timezone/date checks, per-session row locking, institution-scoped idempotency, active student/class validation, same-day manual recording and same-session-date corrections.
 - Added owner/admin AAL2 and assigned-faculty manual attendance RPC authorization; the trusted event processor remains service-role-only.
 - Added RLS read scope, direct browser write denial and append-only triggers.
 - Added 28 pgTAP assertions for state transitions, idempotency, backdated manual rejection, faculty class scope, MFA, correction date boundaries, audit attribution and append-only history.
 - Integrated the database-backed Attendance workspace at `/attendance`: class/date filters, daily summary, manual IN/OUT actions, immutable event history and audited correction history.
-- PR [#8](https://github.com/Imhamza86/Attendly-Web/pull/8) is open. CI run [#50566991349](https://github.com/Imhamza86/Attendly-Web/actions/runs/50566991349) is the latest verification attempt; do not mark Phase 4 complete until all jobs pass.
-- No hosted migration has been applied. RFID device ingestion remains Phase 5; the hardware repository is unchanged.
+- PR [#8](https://github.com/Imhamza86/Attendly-Web/pull/8) merged as `f38e2a5eabf5d8d9a85ab44f263d519d1ca462fe`. PR CI run [#50567080593](https://github.com/Imhamza86/Attendly-Web/actions/runs/50567080593) passed all three jobs, including all 28 attendance pgTAP assertions.
+- Main-branch verification run [#50567222727](https://github.com/Imhamza86/Attendly-Web/actions/runs/50567222727) also passed all three jobs. No hosted migration has been applied. RFID device ingestion remains Phase 5; the hardware repository is unchanged.
 
 ## Verification status
 - PR [#1](https://github.com/Imhamza86/Attendly-Web/pull/1) merged as `16f6bf807272225ac54b2eb24385c793a489d003`; its PR CI run [#27](https://github.com/Imhamza86/Attendly-Web/actions/runs/50495562216) passed both jobs.
@@ -45,7 +45,7 @@
 - PR [#3](https://github.com/Imhamza86/Attendly-Web/pull/3) merged as `5150a3738e0c084a914a4cd38e94d5ba353fb2f6`; CI run [#40](https://github.com/Imhamza86/Attendly-Web/actions/runs/50498061345) passed frontend checks and 29 pgTAP tests.
 - PR [#4](https://github.com/Imhamza86/Attendly-Web/pull/4) merged as `f7d3669a12512932f73075313b1ceccceac9727e`; CI run [#42](https://github.com/Imhamza86/Attendly-Web/actions/runs/50498468645) passed frontend checks and 35 pgTAP tests.
 - Historical main push run #28 was cancelled, but main-branch re-verification run [#38](https://github.com/Imhamza86/Attendly-Web/actions/runs/50497562932) and post-PR #3 run [#41](https://github.com/Imhamza86/Attendly-Web/actions/runs/50498197317) passed both jobs.
-- The RFID credential management branch is under development; its CI result is pending.
+- RFID credential management is merged; hosted Edge Function deployment and live origin/secret verification remain pending.
 - No hosted migration or Edge Function deployment has been run. The development migration workflow requires GitHub Actions repository secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`. RFID Edge Function deployment additionally requires Supabase function secrets `APP_ORIGIN` (exact deployed frontend origin) and `RFID_HMAC_SECRET` (at least 32 random bytes). The project ref is pinned in the workflow as `naueetpouqmhchyepxix`.
 - The deployment workflow defaults to dry-run. Review the output before explicitly selecting `apply_migrations=true` to change the hosted development database.
 - The invitation Edge Function is not deployed. Runtime configuration, especially exact `APP_ORIGIN`, must be set before deployment and live Auth/MFA/invitation tests.

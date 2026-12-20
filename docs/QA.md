@@ -1,6 +1,6 @@
 # Attendly quality assurance strategy
 
-**Status:** Test strategy. Phase 4 pgTAP coverage is implemented in PR #8; the current CI run is the source of truth for pass/fail. Hosted and hardware-in-loop checks remain unperformed.
+**Status:** Test strategy. Phase 4 pgTAP coverage is merged and passed in PR/main CI (28 attendance assertions). Hosted and hardware-in-loop checks remain unperformed.
 
 ## 1. Quality gates
 

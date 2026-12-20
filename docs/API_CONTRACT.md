@@ -1,6 +1,6 @@
 # Attendly API contract
 
-**Status:** REST endpoint paths remain proposed. Phase 4 database RPCs are implemented in PR #8 and await final CI verification; no hosted migration or live service deployment is claimed.
+**Status:** REST endpoint paths remain proposed. Phase 4 database RPCs are merged in PR #8 and passed PR/main CI; no hosted migration or live service deployment is claimed.
 
 ## 1. General rules
 

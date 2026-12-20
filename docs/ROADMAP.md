@@ -23,19 +23,20 @@
 ## Phase 3 — Core records
 - Classes, faculty assignments, students and RFID credential lifecycle.
 - Import validation/preview and safe export foundation.
-**Current work:** Core-record schema, tenant RLS, Students/Classes screens, faculty assignment UI and institution-scoped profile visibility are merged and CI-tested. RFID credential issue/revoke Edge Function and admin UI are in review; import preview and hosted verification remain.
+**Current work:** Core-record schema, tenant RLS, Students/Classes screens, faculty assignment UI, RFID credential issue/revoke, CSV import preview and student/class editing are merged (PRs #2–7). Operator student lookup and hosted migration remain open.
 **Gate:** CI passes; CRUD scope, audit, tenant isolation and validation tests pass; hosted development migration is reviewed and applied.
 
 ## Phase 4 — Attendance engine
 - Atomic scan function, idempotency, per-student/day lock and unique constraints.
 - Attendance register, event history, adjustments and reconciliation.
-**Current work:** PR #8 implements the session/event/adjustment schema, scoped manual and correction RPCs, RLS, append-only history and the /attendance workspace. Final CI verification is pending; hosted migration remains a separate approved step.
+**Current work:** PR #8 is merged. Session/event/adjustment schema, scoped manual and correction RPCs, RLS, append-only history and the /attendance workspace passed PR and main-branch CI, including 28 pgTAP assertions. Hosted migration remains a separate approved step.
 **Gate:** First IN, second OUT, duplicate/replay protection, unknown/inactive rejection, current-local-date manual entry, faculty scope, AAL2 corrections, audit history and concurrency tests pass.
 
 ## Phase 5 — Device integration
 - Device registry and credential provisioning/rotation/revocation.
 - ESP8266 protocol implementation, TLS validation, device diagnostics and failure behaviour.
 - Hardware-in-loop tests.
+**Current work:** Next is the web-side device registry and trusted ingest endpoint in Attendly-Web. The separate hardware repository remains unchanged; firmware integration and hardware-in-loop tests require explicit authorization to work in that repository.
 **Gate:** Physical reader produces verified server-confirmed events; no fake live state.
 
 ## Phase 6 — Reports and operations

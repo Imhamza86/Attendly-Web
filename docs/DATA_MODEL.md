@@ -1,6 +1,6 @@
 # Attendly data model
 
-**Status:** Phase 2 identity and Phase 3 core-record tables are implemented. Phase 4 attendance sessions, events, adjustments, RPCs and RLS are implemented in PR #8 and awaiting its final CI gate; none of these migrations has been applied to the hosted project. Devices, scan request persistence, notifications, imports/exports and calendar/settings remain later-phase work.
+**Status:** Phase 2 identity and Phase 3 core-record tables are implemented. Phase 4 attendance sessions, events, adjustments, RPCs and RLS are merged in PR #8 and passed PR/main CI; none of these migrations has been applied to the hosted project. Devices, scan request persistence, notifications, imports/exports and calendar/settings remain later-phase work.
 
 ## 1. Data principles
 
