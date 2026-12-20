@@ -1,6 +1,6 @@
 # Attendly implementation roadmap
 
-**Status:** Active implementation. Phases 0–5 web-side work is merged and CI-green; Phase 6 reporting/operations is in progress. Firmware/hardware integration and hosted backend deployment remain separate gates. See [project status](PROJECT_STATUS.md).
+**Status:** Active implementation. Phases 0–5 web-side work is merged and CI-green; the initial Phase 6 reporting/branding/motion batch is merged and CI-green. Firmware/hardware integration and hosted backend deployment remain separate gates. See [project status](PROJECT_STATUS.md).
 
 ## Phase 0 — Documentation and decisions
 **Deliverables:** Product brief, design system, architecture, data model, API/device contract, security/threat model, privacy, UX, accessibility, QA, operations and release docs.  
