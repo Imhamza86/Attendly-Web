@@ -23,6 +23,7 @@ This is the documentation home for the Attendly Web application. It is intention
 - [Domain glossary](GLOSSARY.md)
 - [API contract](API_CONTRACT.md)
 - [RFID device protocol](RFID_PROTOCOL.md)
+- [Companion hardware/firmware integration](HARDWARE_INTEGRATION.md)
 - [Environment and configuration](ENVIRONMENT.md)
 - [Deployment plan](DEPLOYMENT.md)
 - [External references](REFERENCES.md)
