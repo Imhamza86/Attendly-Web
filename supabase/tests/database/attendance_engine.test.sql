@@ -44,30 +44,30 @@ values(current_setting('test.attendance_institution')::uuid,current_setting('tes
 set local role authenticated;
 select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000001',true);
 select set_config('request.jwt.claims','{"sub":"81000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2","app_metadata":{"can_create_institution":true}}',true);
-select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_one')::uuid,'IN',now()-interval '2 hours','owner-in-0001')->>'status'),'accepted','first IN is accepted');
+select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_one')::uuid,'IN',now(),'owner-in-0001')->>'status'),'accepted','first IN is accepted');
 select set_config('test.attendance_session_one',(select id::text from public.attendance_sessions where institution_id=current_setting('test.attendance_institution')::uuid and student_id=current_setting('test.attendance_student_one')::uuid),true);
-select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_one')::uuid,'IN',now()-interval '2 hours','owner-in-0001')->>'status'),'duplicate','same idempotency key is replay-safe');
-select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_one')::uuid,'IN',now()-interval '110 minutes','owner-in-0002')->>'status'),'duplicate','second IN is rejected as duplicate');
+select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_one')::uuid,'IN',now(),'owner-in-0001')->>'status'),'duplicate','same idempotency key is replay-safe');
+select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_one')::uuid,'IN',now(),'owner-in-0002')->>'status'),'duplicate','second IN is rejected as duplicate');
 select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_two')::uuid,'IN',now()-interval '2 days','owner-past-in-0001')->>'status'),'invalid_time','manual attendance cannot be backdated');
-select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_one')::uuid,'OUT',now()-interval '1 hour','owner-out-0001')->>'status'),'accepted','OUT after IN is accepted');
-select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_one')::uuid,'OUT',now()-interval '1 hour','owner-out-0002')->>'status'),'duplicate','second OUT is rejected as duplicate');
+select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_one')::uuid,'OUT',now(),'owner-out-0001')->>'status'),'accepted','OUT after IN is accepted');
+select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_one')::uuid,'OUT',now(),'owner-out-0002')->>'status'),'duplicate','second OUT is rejected as duplicate');
 select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_two')::uuid,'OUT',now(),'owner-out-before-in')->>'status'),'conflict','OUT without IN is rejected');
 select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_inactive')::uuid,'IN',now(),'inactive-in-0001')->>'status'),'student_unavailable','inactive student is rejected');
 
 select set_config('request.jwt.claim.sub','82000000-0000-4000-8000-000000000002',true);
 select set_config('request.jwt.claims','{"sub":"82000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1","app_metadata":{}}',true);
-select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_two')::uuid,'IN',now()-interval '30 minutes','faculty-in-0001')->>'status'),'accepted','faculty can mark an assigned class');
+select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_two')::uuid,'IN',now(),'faculty-in-0001')->>'status'),'accepted','faculty can mark an assigned class');
 select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_other')::uuid,'IN',now(),'faculty-out-0001')->>'status'),'not_authorised','faculty cannot mark an unassigned class');
 
 select set_config('request.jwt.claim.sub','84000000-0000-4000-8000-000000000004',true);
 select set_config('request.jwt.claims','{"sub":"84000000-0000-4000-8000-000000000004","role":"authenticated","aal":"aal1","app_metadata":{}}',true);
-select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_other')::uuid,'IN',now()-interval '30 minutes','admin-aal1-in-1')->>'status'),'not_authorised','admin without AAL2 cannot mark attendance');
+select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_other')::uuid,'IN',now(),'admin-aal1-in-1')->>'status'),'not_authorised','admin without AAL2 cannot mark attendance');
 
 select set_config('request.jwt.claims','{"sub":"84000000-0000-4000-8000-000000000004","role":"authenticated","aal":"aal2","app_metadata":{}}',true);
-select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_other')::uuid,'IN',now()-interval '30 minutes','admin-aal2-in-1')->>'status'),'accepted','AAL2 admin can mark attendance');
+select is((public.record_manual_attendance(current_setting('test.attendance_institution')::uuid,current_setting('test.attendance_student_other')::uuid,'IN',now(),'admin-aal2-in-1')->>'status'),'accepted','AAL2 admin can mark attendance');
 select set_config('test.attendance_session_other',(select id::text from public.attendance_sessions where institution_id=current_setting('test.attendance_institution')::uuid and student_id=current_setting('test.attendance_student_other')::uuid),true);
 select is((public.correct_attendance_session(current_setting('test.attendance_session_one')::uuid,now()-interval '2 days',now()-interval '2 days'+interval '1 hour','Wrong date correction attempt')->>'status'),'invalid_correction','correction timestamps must stay on the session date');
-select is((public.correct_attendance_session(current_setting('test.attendance_session_one')::uuid,now()-interval '3 hours',now()-interval '2 hours','Corrected after register review')->>'status'),'accepted','AAL2 admin correction is accepted');
+select is((public.correct_attendance_session(current_setting('test.attendance_session_one')::uuid,now(),now(),'Corrected after register review')->>'status'),'accepted','AAL2 admin correction is accepted');
 select is((select count(*)::integer from public.attendance_adjustments where institution_id=current_setting('test.attendance_institution')::uuid and session_id=current_setting('test.attendance_session_one')::uuid),1,'correction creates immutable adjustment history');
 select is((select count(*)::integer from public.audit_events where institution_id=current_setting('test.attendance_institution')::uuid and action='attendance.correct' and actor_user_id='84000000-0000-4000-8000-000000000004'),1,'correction audit identifies the administrator');
 reset role;
@@ -79,7 +79,7 @@ set local role authenticated;
 
 select set_config('request.jwt.claim.sub','82000000-0000-4000-8000-000000000002',true);
 select set_config('request.jwt.claims','{"sub":"82000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1","app_metadata":{}}',true);
-select is((public.correct_attendance_session(current_setting('test.attendance_session_one')::uuid,now()-interval '3 hours',now()-interval '2 hours','Faculty attempted correction')->>'status'),'not_authorised','faculty cannot approve attendance corrections');
+select is((public.correct_attendance_session(current_setting('test.attendance_session_one')::uuid,now(),now(),'Faculty attempted correction')->>'status'),'not_authorised','faculty cannot approve attendance corrections');
 select is((select count(*)::integer from public.attendance_sessions where institution_id=current_setting('test.attendance_institution')::uuid and class_id=current_setting('test.attendance_class_a')::uuid),2,'faculty can read sessions for assigned class');
 select is((select count(*)::integer from public.attendance_sessions where institution_id=current_setting('test.attendance_institution')::uuid and class_id=current_setting('test.attendance_class_b')::uuid),0,'faculty cannot read another class sessions');
 select is((select count(*)::integer from public.attendance_events where institution_id=current_setting('test.attendance_institution')::uuid and class_id=current_setting('test.attendance_class_a')::uuid),3,'faculty can read assigned-class event history');
