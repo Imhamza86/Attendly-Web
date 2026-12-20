@@ -31,7 +31,7 @@ Supabase documentation: [Redirect URLs](https://supabase.com/docs/guides/auth/re
 
 ## 3. PKCE tab handoff
 
-The web client uses PKCE and localStorage for the auth verifier/session. This allows the browser tab opened from the email link to access the verifier created when the sign-in request was made. The browser storage is still JavaScript-readable, so prevent XSS and do not add untrusted scripts.
+The web client uses PKCE and `window.localStorage` for the auth verifier/session. This allows the browser tab opened from the email link to access the verifier created when the sign-in request was made. This increases session persistence compared with tab-scoped sessionStorage; sign out when finished on shared devices. Browser storage is still JavaScript-readable, so prevent XSS and do not add untrusted scripts.
 
 ## 4. Safe test procedure
 
