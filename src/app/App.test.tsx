@@ -45,7 +45,7 @@ describe("Attendly application shell",()=>{
     expect(screen.getByText(/no sample devices are shown here/i)).toBeInTheDocument();
   });
 
-  it("opens the database-backed attendance workspace",()=>{
+  it("opens the reports workspace with an honest backend connection state",()=>{\n    render(<MemoryRouter><App/></MemoryRouter>);\n    fireEvent.click(screen.getByRole("link",{name:/reports/i}));\n    expect(screen.getByRole("heading",{name:"Reports"})).toBeInTheDocument();\n    expect(screen.getByText(/no sample report values are shown/i)).toBeInTheDocument();\n  });\n\n  it("opens the database-backed attendance workspace",()=>{
     render(<MemoryRouter><App/></MemoryRouter>);
     fireEvent.click(screen.getByRole("link",{name:/attendance/i}));
     expect(screen.getByRole("heading",{name:"Attendance"})).toBeInTheDocument();
