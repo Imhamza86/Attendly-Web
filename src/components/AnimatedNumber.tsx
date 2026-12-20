@@ -6,7 +6,6 @@ export function AnimatedNumber({value,suffix="",prefix="",duration=720}:{value:n
     if(!Number.isFinite(value)){setDisplay(0);return;}
     const reduce=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches??false;
     if(reduce){setDisplay(value);return;}
-    let frame=0;
     const started=performance.now();
     let timer:ReturnType<typeof setInterval>|undefined;
     const tick=()=>{
