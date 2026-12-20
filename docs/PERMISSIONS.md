@@ -1,6 +1,6 @@
 # Attendly role and permission matrix
 
-**Status:** Phase 2 identity and Phase 3 core-record baselines are implemented. Phase 4 attendance permissions are merged and passed in PR/main CI; hosted RLS remains unverified. Final role policy still requires institution-owner approval.
+**Status:** Phase 2 identity and Phase 3 core-record baselines are implemented. Phase 4 attendance permissions are merged and passed in PR/main CI. Phase 5 device lifecycle controls are in PR #9 and await CI; hosted RLS remains unverified. Final role policy still requires institution-owner approval.
 
 ## 1. Rules
 
@@ -30,9 +30,9 @@ Legend: **Yes** = permitted within institution/resource scope; **Scoped** = assi
 | Approve correction | Yes | Yes | No | No | No |
 | View reports | Yes | Yes | Scoped | No | Scoped |
 | Export attendance | Yes | Yes | Scoped/limited | No | Scoped/approved |
-| View device status | Yes | Yes | Scoped/limited | Yes | Scoped |
-| Register/assign device | Yes | Yes | No | No | No |
-| Rotate/revoke device credential | Yes | Yes | No | No | No |
+| View device status | Yes (AAL2) | Yes (AAL2) | Assigned classes | Yes | Scoped |
+| Register/assign device | Yes (AAL2) | Yes (AAL2) | No | No | No |
+| Rotate/revoke device credential | Yes (AAL2) | Yes (AAL2) | No | No | No |
 | View device diagnostics | Yes | Yes | Scoped | Yes | Scoped |
 | Invite/manage staff | Yes | Yes | No | No | No |
 | Change roles | Yes | Admin roles within policy | No | No | No |
@@ -54,6 +54,7 @@ Legend: **Yes** = permitted within institution/resource scope; **Scoped** = assi
 - Export permissions are narrower than ordinary read access where bulk extraction increases risk.
 - Removed/suspended members must lose access promptly; test active-session revocation and RLS policy behaviour.
 - Background functions and devices use machine identities, not human roles.
+- Device provisioning, rotation and revocation require owner/admin AAL2. Operators and auditors are read-only; faculty device visibility is limited to assigned classes. Reader scan authentication uses an individual device credential, never a human role.
 
 ## 4. Permission implementation contract
 

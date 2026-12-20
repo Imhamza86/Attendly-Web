@@ -1,6 +1,6 @@
 # RFID reader protocol and firmware contract
 
-**Status:** Protocol proposal for ESP8266/NodeMCU + MFRC522 prototype. Hardware validation is still required.
+**Status:** Web-side device registry and scan endpoint are implemented in PR #9 and await CI. Firmware/ESP8266 integration, electrical validation and hardware-in-loop tests remain unperformed.
 
 ## 1. Hardware assumptions
 
