@@ -38,6 +38,13 @@ describe("Attendly application shell",()=>{
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("opens the device registry without showing sample readers",()=>{
+    render(<MemoryRouter><App/></MemoryRouter>);
+    fireEvent.click(screen.getByRole("link",{name:/devices/i}));
+    expect(screen.getByRole("heading",{name:"Devices"})).toBeInTheDocument();
+    expect(screen.getByText(/no sample devices are shown here/i)).toBeInTheDocument();
+  });
+
   it("opens the database-backed attendance workspace",()=>{
     render(<MemoryRouter><App/></MemoryRouter>);
     fireEvent.click(screen.getByRole("link",{name:/attendance/i}));
