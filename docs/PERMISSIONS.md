@@ -1,6 +1,6 @@
 # Attendly role and permission matrix
 
-**Status:** Phase 2 identity and Phase 3 core-record baselines are implemented. Phase 4 attendance permissions are merged and passed in PR/main CI. Phase 5 device lifecycle controls are merged and passed in PR/main CI; hosted RLS remains unverified. Final role policy still requires institution-owner approval.
+**Status:** Phase 2 identity and Phase 3 core-record baselines are implemented. Operator student lookup is implemented as a minimal read-only RPC; operators still have no direct student-table read or mutation access. Phase 4 attendance and Phase 5 device lifecycle controls are merged and CI-verified. Hosted Auth/onboarding and live role acceptance remain release gates.
 
 ## 1. Rules
 
@@ -20,7 +20,7 @@ Legend: **Yes** = permitted within institution/resource scope; **Scoped** = assi
 | Capability | Owner | Admin | Faculty | Operator | Auditor |
 |---|---:|---:|---:|---:|---:|
 | View overview | Yes | Yes | Scoped | Scoped | Scoped |
-| View students | Yes | Yes | Scoped | No (minimal lookup API pending) | Scoped |
+| View students | Yes | Yes | Scoped | Minimal lookup RPC only | Scoped |
 | Create/edit/archive students | Yes | Yes | No | No | No |
 | Create/archive classes and manage faculty assignments | Yes | Yes | No | No | No |
 | Assign/revoke RFID card | Yes | Yes | No | No | No |
@@ -47,8 +47,8 @@ Legend: **Yes** = permitted within institution/resource scope; **Scoped** = assi
 - An administrator cannot promote themselves to owner.
 - Owner transfer must be explicit, re-authenticated, audited and followed by session/role review.
 - Faculty queries must enforce assigned class IDs in the database/API, not merely filter in the browser.
-- Operator card lookup must return the minimum information needed for attendance operations; this endpoint is not implemented, so operators currently have no student-table read access.
-- Faculty assignment management is owner/admin-only and requires AAL2; faculty can read only classes and students covered by active assignments.
+- Operators use the `students:lookup` permission and `lookup_students_for_operator` RPC only. It requires an active operator membership in the supplied active institution, accepts a 2–80 character literal substring, returns at most 20 minimal rows (student number, name, class, status), and never grants direct student-table read access. Operators cannot create, edit, archive or manage RFID credentials.
+- Faculty assignment management is owner/admin-only and requires AAL2; faculty can read only classes and students covered by active assignments. Operators can search student records only through the minimal lookup RPC.
 - Manual attendance is limited server-side to the institution's current local date; faculty must be assigned to the class. Admin/owner writes and corrections require AAL2. The database, not the UI, enforces these boundaries.
 - Auditor is read-only; no mutation or export by default unless explicitly granted.
 - Export permissions are narrower than ordinary read access where bulk extraction increases risk.
