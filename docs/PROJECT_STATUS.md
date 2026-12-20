@@ -1,7 +1,7 @@
 # Attendly-Web project status
 
-**Last reviewed:** 2026-12-19  
-**Current phase:** Phase 3 — core records (database foundation in implementation).
+**Last reviewed:** 2026-12-20  
+**Current phase:** Phase 4 — attendance engine and workspace (PR #8 in review; final CI pending).
 
 ## Completed implementation
 - React/TypeScript/Vite shell, routing, responsive navigation, synthetic preview, theme toggle and keyboard search.
@@ -28,6 +28,16 @@
 - Added admin-only RFID card management UI; deployment remains blocked on the hosted function secret and app origin configuration.
 - Operator student lookup and import preview remain outstanding.
 - This phase is not complete until the hosted development migration is reviewed/applied and the remaining record workflows are implemented and tested.
+
+## Phase 4 implementation in review
+- Added migration `20261219000700_attendance_engine.sql` for tenant-scoped daily sessions, immutable IN/OUT event history and append-only correction records.
+- Added server-side timezone/date checks, per-session row locking, institution-scoped idempotency, active student/class validation, same-day manual recording and same-session-date corrections.
+- Added owner/admin AAL2 and assigned-faculty manual attendance RPC authorization; the trusted event processor remains service-role-only.
+- Added RLS read scope, direct browser write denial and append-only triggers.
+- Added 28 pgTAP assertions for state transitions, idempotency, backdated manual rejection, faculty class scope, MFA, correction date boundaries, audit attribution and append-only history.
+- Integrated the database-backed Attendance workspace at `/attendance`: class/date filters, daily summary, manual IN/OUT actions, immutable event history and audited correction history.
+- PR [#8](https://github.com/Imhamza86/Attendly-Web/pull/8) is open. CI run [#50566991349](https://github.com/Imhamza86/Attendly-Web/actions/runs/50566991349) is the latest verification attempt; do not mark Phase 4 complete until all jobs pass.
+- No hosted migration has been applied. RFID device ingestion remains Phase 5; the hardware repository is unchanged.
 
 ## Verification status
 - PR [#1](https://github.com/Imhamza86/Attendly-Web/pull/1) merged as `16f6bf807272225ac54b2eb24385c793a489d003`; its PR CI run [#27](https://github.com/Imhamza86/Attendly-Web/actions/runs/50495562216) passed both jobs.
