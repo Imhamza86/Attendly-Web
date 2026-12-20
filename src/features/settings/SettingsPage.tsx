@@ -2,7 +2,7 @@ import {useEffect,useState,type FormEvent} from "react";
 import {Building2,Save} from "lucide-react";
 import {useAuth} from "../../lib/auth/AuthProvider";
 import {supabase} from "../../lib/supabase/client";
-import "./team-settings.css";
+import "../team/team-settings.css";
 
 type InstitutionSettings={name:string;slug:string;timezone:string};
 
