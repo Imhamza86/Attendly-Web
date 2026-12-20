@@ -1,6 +1,6 @@
 # Attendly data model
 
-**Status:** Partially implemented. Phase 2 identity tables and Phase 3 classes, students, faculty assignments and server-only RFID fingerprint tables are represented in migrations. Attendance, devices, adjustments, notifications, imports/exports and calendar/settings remain design targets. Review every RLS policy and constraint before hosted use.
+**Status:** Phase 2 identity and Phase 3 core-record tables are implemented. Phase 4 attendance sessions, events, adjustments, RPCs and RLS are implemented in PR #8 and awaiting its final CI gate; none of these migrations has been applied to the hosted project. Devices, scan request persistence, notifications, imports/exports and calendar/settings remain later-phase work.
 
 ## 1. Data principles
 
@@ -52,22 +52,25 @@
 - Never store a fleet-wide shared secret in firmware or browser code.
 - Rotate/revoke credentials and record actor/time/reason.
 
-### attendance_events
-- `id`, `institution_id`, `student_id`, `class_id_snapshot`, `student_number_snapshot`, `student_name_snapshot`, `attendance_date`, `event_type` (`IN` or `OUT`), `server_timestamp`, `device_id`, `request_id`, `created_at`.
-- Append-only for ordinary application roles.
-- Unique `(institution_id, student_id, attendance_date, event_type)` ensures at most one IN and one OUT per day.
-- Unique `(device_id, request_id)` prevents duplicate accepted request processing.
-- Use a database function/transaction with a student/day lock to evaluate and insert the next event atomically.
+### attendance_sessions (Phase 4 implementation in PR #8)
+- `id`, `institution_id`, `student_id`, `class_id`, `attendance_date`, immutable student number/name and class/division snapshots, `check_in_at`, `check_out_at`, `status`, `created_by`, `updated_by`, `created_at`, `updated_at`.
+- Unique `(institution_id, student_id, class_id, attendance_date)`; composite foreign keys keep student and class in the same institution.
+- Status is constrained to `not_started`, `checked_in` or `completed`, with timestamps consistent with the state.
+- Browser roles have read-only table grants; state changes go through narrowly scoped security-definer RPCs.
 
-### scan_requests
-- `id`, `institution_id`, `device_id`, `request_id`, `received_at`, `result_code`, `result_event_id` nullable, `response_payload` minimal, `expires_at`.
-- Unique `(device_id, request_id)`.
-- Stores idempotent outcomes, including safe rejections, for a defined retention period. Do not store raw card UID in the response cache.
+### attendance_events (Phase 4 implementation in PR #8)
+- `id`, `institution_id`, `session_id`, `student_id`, `class_id`, `attendance_date`, `event_type` (`IN` or `OUT`), `source` (`manual` or `rfid`), `occurred_at`, `received_at`, `idempotency_key`, `actor_user_id`, `device_id`, student number/name and class snapshots, and allow-listed `metadata`.
+- Unique `(institution_id, idempotency_key)`; the canonical session row is locked while the event is accepted, preventing concurrent duplicate IN/OUT transitions.
+- Append-only. Authenticated users cannot insert, update or delete rows directly; the trusted event processor is service-role-only.
 
-### attendance_adjustments
-- `id`, `institution_id`, `student_id`, `attendance_date`, `target_event_id` nullable, `adjustment_type`, `proposed_value`, `reason`, `requested_by`, `approved_by` nullable, `created_at`, `approved_at` nullable.
-- Append-only. Approval policy is separate from request policy; maker/checker separation is preferred for material corrections.
-- Never overwrite or delete original scan events to conceal history.
+### attendance_adjustments (Phase 4 implementation in PR #8)
+- `id`, `institution_id`, `session_id`, previous/new check-in and check-out timestamps, required `reason`, `actor_user_id`, and `created_at`.
+- Append-only before/after history. Only owner/admin AAL2 correction RPC can create an adjustment and update the canonical session; the original event rows remain unchanged.
+- Correction timestamps must remain on the session's institutional attendance date.
+
+### scan_requests (planned for Phase 5 device integration)
+- `id`, `institution_id`, `device_id`, `request_id`, `received_at`, `result_code`, `result_event_id` nullable, minimal response payload and `expires_at`.
+- Intended unique `(device_id, request_id)`; persist idempotent device outcomes with a defined retention period. Do not store raw card UID in the response cache.
 
 ### notifications
 - `id`, `institution_id`, `recipient_user_id`, `category`, `title`, `body`, `read_at`, `created_at`, `metadata` (allow-listed non-sensitive fields only).
@@ -104,12 +107,12 @@ erDiagram
 
 ## 4. Attendance state machine
 
-For a given institution/student/attendance_date, the canonical accepted state is derived from accepted events:
-- no event → next valid scan may create IN;
-- IN exists, OUT absent → next valid scan may create OUT;
-- IN and OUT exist → reject further scans with `DAILY_LIMIT_REACHED`.
+For a given institution/student/class/attendance_date, `attendance_sessions` is the canonical state and accepted events are its immutable history:
+- `not_started` → next valid event may create IN;
+- `checked_in` → next valid event may create OUT;
+- `completed` → reject further IN/OUT events for that session.
 
-A missing OUT remains missing. Do not infer an OUT from class end time, device reboot or another student's scan.
+Manual attendance is restricted server-side to the institution's current local date. Owner/admin actions require AAL2; faculty must have an active assignment for the class on that date. Corrections require owner/admin AAL2, a reason, and timestamps on the original session date. A missing OUT remains missing; do not infer an OUT from class end time, device reboot or another student's scan.
 
 ## 5. Transaction requirements
 
