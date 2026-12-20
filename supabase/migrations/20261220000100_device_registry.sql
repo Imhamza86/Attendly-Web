@@ -430,6 +430,9 @@ comment on table public.device_credentials is
    where institution_id = _institution_id and id = _device_id and status = 'active'
    for update;
   if not found then return jsonb_build_object('status','device_unavailable'); end if;
+  select timezone into institution_timezone from public.institutions
+   where id = _institution_id and status = 'active';
+  if not found then return jsonb_build_object('status','institution_unavailable'); end if;
 
   update public.devices
      set last_seen_at = now(),
@@ -463,8 +466,6 @@ comment on table public.device_credentials is
         if not found or class_row.status <> 'active' then
           response_body := jsonb_build_object('status','class_unavailable','server_timestamp',now());
         else
-          select timezone into institution_timezone from public.institutions
-           where id = _institution_id and status = 'active';
           local_date := (event_time at time zone institution_timezone)::date;
 
           insert into public.attendance_sessions(
