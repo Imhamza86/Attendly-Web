@@ -3,6 +3,7 @@ import {CheckCircle2,Clock3,History,RefreshCw,ShieldCheck,UserCheck,UserX,Users}
 import {useAuth} from "../../lib/auth/AuthProvider";
 import {can} from "../../lib/auth/permissions";
 import {supabase} from "../../lib/supabase/client";
+import "../records/records.css";
 import "./attendance.css";
 
 type ClassOption={id:string;name:string;division:string;academic_year:string};
@@ -166,7 +167,7 @@ export function AttendancePage(){
   if(!supabase)return <section className="attendance-page"><div className="eyebrow">ATTENDANCE OPERATIONS</div><h1>Attendance</h1><div className="records-error">Connect the development Supabase project before recording live attendance. No demo attendance is shown.</div></section>;
 
   return <section className="attendance-page">
-    <div className="attendance-heading"><div><div className="eyebrow">ATTENDANCE OPERATIONS</div><h1>Daily attendance</h1><p>Record IN/OUT events, review the immutable event trail and correct mistakes with an audit reason.</p></div><div className="attendance-filters"><label>Class<select value={selectedClassId} onChange={event=>setSelectedClassId(event.target.value)} disabled={loadingClasses||classes.length===0}><option value="">Choose class</option>{classes.map(item=><option key={item.id} value={item.id}>{item.name}{item.division?" · "+item.division:""} · {item.academic_year}</option>)}</select></label><label>Date<input type="date" value={selectedDate} onChange={event=>setSelectedDate(event.target.value)}/></label><button className="icon-button attendance-refresh" aria-label="Refresh attendance" onClick={()=>setReloadKey(value=>value+1)} disabled={loading}><RefreshCw size={17}/></button></div></div>
+    <div className="attendance-heading"><div><div className="eyebrow">ATTENDANCE OPERATIONS</div><h1>Daily attendance</h1><p>Record IN/OUT events, review the immutable event trail and correct mistakes with an audit reason.</p></div><div className="attendance-filters"><label>Class<select value={selectedClassId} onChange={event=>setSelectedClassId(event.target.value)} disabled={loadingClasses||classes.length===0}><option value="">Choose class</option>{classes.map(item=><option key={item.id} value={item.id}>{item.name}{item.division?" · "+item.division:""} · {item.academic_year}</option>)}</select></label><label>Date<input type="date" max={dateForTimezone(institutionTimezone)} value={selectedDate} onChange={event=>setSelectedDate(event.target.value)}/></label><button className="icon-button attendance-refresh" aria-label="Refresh attendance" onClick={()=>setReloadKey(value=>value+1)} disabled={loading}><RefreshCw size={17}/></button></div></div>
 
     {error&&<div className="records-error" role="alert">{error}</div>}{notice&&<div className="records-notice" role="status">{notice}</div>}
     <div className="attendance-summary">
