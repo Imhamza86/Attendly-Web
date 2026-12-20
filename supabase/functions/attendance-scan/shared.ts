@@ -1,5 +1,5 @@
 export function isFreshTimestamp(value: unknown, nowMs = Date.now(), maxSkewMs = 300_000): value is string {
-  if (typeof value !== "string" || value.length > 40) return false;
+  if (typeof value !== "string" || value.length > 40 || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/.test(value)) return false;
   const timestamp = Date.parse(value);
   return Number.isFinite(timestamp) && Math.abs(nowMs - timestamp) <= maxSkewMs;
 }
