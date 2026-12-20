@@ -1,7 +1,7 @@
 import {useEffect,useState} from "react";
 import {NavLink,Outlet,useLocation} from "react-router-dom";
 import {useAuth} from "../lib/auth/AuthProvider";
-import {Activity,Bell,BookOpen,CalendarDays,ChevronDown,Command,LayoutDashboard,Menu,Monitor,Moon,Search,Settings2,ShieldCheck,Sun,Users,X} from "lucide-react";
+import {Activity,Bell,BookOpen,CalendarDays,ChevronDown,ClipboardList,Command,LayoutDashboard,Menu,Monitor,Moon,Search,Settings2,ShieldCheck,Sun,Users,X} from "lucide-react";
 
 const items=[{label:"Overview",to:"/",icon:LayoutDashboard,end:true},{label:"Attendance",to:"/attendance",icon:CalendarDays},{label:"Students",to:"/students",icon:Users},{label:"Classes & sessions",to:"/classes",icon:BookOpen},{label:"Devices",to:"/devices",icon:Monitor},{label:"Reports",to:"/reports",icon:Activity}];
 
@@ -20,12 +20,12 @@ export function AppShell(){
   const [search,setSearch]=useState(false);
   const [theme,setTheme]=useState<"light"|"dark">(getInitialTheme);
   const {isConfigured,user,memberships,activeMembership,setActiveInstitution,signOut}=useAuth();
-  const pageLabel=location.pathname==="/lookup"?"Student lookup":location.pathname==="/students"?"Students":location.pathname==="/classes"?"Classes & sessions":location.pathname==="/attendance"?"Attendance":location.pathname==="/devices"?"Devices":location.pathname==="/reports"?"Reports":location.pathname==="/team"?"Team & roles":location.pathname==="/settings"?"Settings":"Overview";
+  const pageLabel=location.pathname==="/lookup"?"Student lookup":location.pathname==="/students"?"Students":location.pathname==="/classes"?"Classes & sessions":location.pathname==="/attendance"?"Attendance":location.pathname==="/devices"?"Devices":location.pathname==="/reports"?"Reports":location.pathname==="/team"?"Team & roles":location.pathname==="/settings"?"Settings":location.pathname==="/audit"?"Audit log":"Overview";
   const workspaceName=activeMembership?.institutions?.name??"Northstar Institute";
   const accountLabel=user?.email??"Alex Morgan";
   const roleLabel=activeMembership?.role??"Demo administrator";
   const navItems=activeMembership?.role==="operator"?items.filter(item=>item.to!=="/students").concat([{label:"Student lookup",to:"/lookup",icon:Users}]):items;
-  const managementItems=activeMembership?.role==="owner"?[{label:"Team & roles",to:"/team",icon:ShieldCheck},{label:"Settings",to:"/settings",icon:Settings2}]:activeMembership?.role==="admin"?[{label:"Team & roles",to:"/team",icon:ShieldCheck}]:[];
+  const managementItems=activeMembership?.role==="owner"?[{label:"Team & roles",to:"/team",icon:ShieldCheck},{label:"Settings",to:"/settings",icon:Settings2},{label:"Audit log",to:"/audit",icon:ClipboardList}]:activeMembership?.role==="admin"?[{label:"Team & roles",to:"/team",icon:ShieldCheck},{label:"Audit log",to:"/audit",icon:ClipboardList}]:activeMembership?.role==="auditor"?[{label:"Audit log",to:"/audit",icon:ClipboardList}]:[];
   const allNavItems=[...navItems,...managementItems];
   const switchInstitution=()=>{if(memberships.length>1&&activeMembership){const index=memberships.findIndex(item=>item.institution_id===activeMembership.institution_id);setActiveInstitution(memberships[(index+1)%memberships.length].institution_id);}};
 

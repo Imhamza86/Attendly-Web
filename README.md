@@ -61,7 +61,7 @@ The hardware companion repository is separate: [RFID-Smart-Attendance-System](ht
 
 - Phase 2 identity, institution membership, invitation hardening, MFA gate and MFA-protected first-institution owner bootstrap UI.
 - Phase 3 minimal operator student lookup through a tenant-checked read-only RPC; direct student-table access and write permissions remain denied to operators.
-- Phase 6 Team & roles and institution Settings workspaces, backed by audited RPCs and narrowly scoped Edge Function service-role grants.
+- Phase 6 Team & roles, institution Settings and read-only Audit log workspaces, backed by audited RPCs and narrowly scoped Edge Function service-role grants.
 - Phase 3 institution-scoped classes, students, faculty assignments, RFID credential lifecycle, CSV import preview and editing.
 - Phase 4 atomic attendance sessions, IN/OUT event history, idempotency, manual attendance and audited corrections.
 - Phase 5 device registry, one-time per-device credentials, rotation/revocation, secure scan ingest and Devices workspace.
