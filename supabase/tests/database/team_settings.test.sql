@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(29);
+select plan(33);
 
 insert into auth.users(id,instance_id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
 values
@@ -59,6 +59,10 @@ select is(has_table_privilege('service_role','public.memberships','INSERT'),true
 select is(has_table_privilege('service_role','public.memberships','DELETE'),true,'service role can roll back failed invitations');
 select is(has_table_privilege('service_role','public.institutions','SELECT'),true,'service role can verify institution status');
 select is(has_table_privilege('service_role','public.audit_events','INSERT'),true,'service role can write invitation and device audit events');
+select is(has_table_privilege('service_role','public.audit_events','SELECT'),true,'service role can read audit events for Edge Function checks');
+select is(has_table_privilege('service_role','public.rfid_credentials','SELECT'),true,'service role can read RFID credentials for secure management');
+select is(has_table_privilege('service_role','public.rfid_credentials','INSERT'),true,'service role can issue RFID credentials');
+select is(has_table_privilege('service_role','public.rfid_credentials','UPDATE'),true,'service role can rotate and revoke RFID credentials');
 select is(has_table_privilege('authenticated','public.memberships','INSERT'),false,'authenticated clients cannot insert memberships directly');
 select is(has_table_privilege('authenticated','public.memberships','UPDATE'),false,'authenticated clients cannot update memberships directly');
 select is(has_table_privilege('authenticated','public.institutions','UPDATE'),false,'authenticated clients cannot update institution settings directly');
