@@ -1,6 +1,6 @@
 # RFID reader protocol and firmware contract
 
-**Status:** Web-side device registry and scan endpoint are implemented in PR #9 and await CI. Firmware/ESP8266 integration, electrical validation and hardware-in-loop tests remain unperformed.
+**Status:** Web-side device registry and scan endpoint are merged in PR #9 and passed PR/main CI. Firmware/ESP8266 integration, electrical validation and hardware-in-loop tests remain unperformed.
 
 ## 1. Hardware assumptions
 
@@ -35,7 +35,7 @@ LCD I2C pins and buzzer/LED pins are intentionally not finalised until the exact
 1. Detect a card and read UID into volatile memory.
 2. Apply local debounce/cooldown and require card removal before another scan.
 3. Create a UUID request ID once per physical presentation.
-4. Send request over Wi-Fi/TLS to device endpoint with the same ID in body and idempotency header.
+4. Send request over Wi-Fi/TLS to `POST /functions/v1/attendance-scan` with a UUID request ID in the JSON body. The server caches the response by device/request ID.
 5. Wait for an authoritative server response.
 6. Show IN/OUT success only for `RECORDED_IN` / `RECORDED_OUT`.
 7. Show clear rejection for unknown/inactive/limit/revoked device.
@@ -60,7 +60,7 @@ The reader cannot infer a physical direction. First accepted scan is IN and seco
 
 See [API contract](API_CONTRACT.md), device scan endpoint.
 
-Device sends `apiVersion`, `requestId`, `deviceId`, `rfidUid`, `sentAt` and `firmwareVersion`. Server derives student, institution, attendance date, event type and timestamp.
+Device sends `deviceId` (provisioned UUID), `requestId` (UUID), `rfidUid`, `sentAt` (timezone-qualified ISO-8601) and `firmwareVersion`. Server derives student, institution, attendance date and IN/OUT event type. The request timestamp must be within five minutes of server time; the endpoint enforces 60 requests/minute per device.
 
 ## 6. Server state machine
 

@@ -1,7 +1,7 @@
 # Attendly-Web project status
 
 **Last reviewed:** 2026-12-20  
-**Current phase:** Phase 5 — device registry and scan ingest (web-side implementation in PR #9; hardware repository remains untouched).
+**Current phase:** Phase 5 — hardware integration and hosted readiness (web-side registry and scan ingest merged; firmware/hardware work remains separate).
 
 ## Completed implementation
 - React/TypeScript/Vite shell, routing, responsive navigation, synthetic preview, theme toggle and keyboard search.
@@ -39,15 +39,16 @@
 - PR [#8](https://github.com/Imhamza86/Attendly-Web/pull/8) merged as `f38e2a5eabf5d8d9a85ab44f263d519d1ca462fe`. PR CI run [#50567080593](https://github.com/Imhamza86/Attendly-Web/actions/runs/50567080593) passed all three jobs, including all 28 attendance pgTAP assertions.
 - Main-branch verification run [#50567222727](https://github.com/Imhamza86/Attendly-Web/actions/runs/50567222727) also passed all three jobs. No hosted migration has been applied. RFID device ingestion remains Phase 5; the hardware repository is unchanged.
 
-## Phase 5 web-side device integration in review
+## Phase 5 web-side device integration complete and merged
 - Added institution-scoped `devices` and versioned `device_credentials` tables, same-tenant class assignment, RLS read scope and service-role-only credential hashes.
 - Added atomic provision/rotate/revoke RPCs, owner/admin AAL2 Edge Function, one-time random 256-bit bearer credentials, audit events and per-actor hourly operation limits.
 - Added `attendance-scan` Edge Function with custom device bearer authentication, HMAC card fingerprint lookup, five-minute timestamp validation, 60/minute per-device rate limiting and idempotent response caching.
 - Added a database scan transaction that locks the student/day session and selects IN/OUT atomically; unknown, inactive, class-mismatched, stale and third scans are rejected.
 - Added the Devices workspace with RLS-scoped status, class assignment, provision, one-time credential display/copy, rotation and revocation.
 - Added 48 pgTAP device registry/scan assertions and Deno tests for device tokens, hashing, timestamp/request ID validation and firmware version handling.
-- Work is isolated to Attendly-Web. The separate RFID hardware repository has not been modified; firmware integration and hardware-in-loop verification remain outstanding.
-- No hosted migration or Edge Function deployment has occurred. PR #9 CI is the current code verification gate.
+- PR [#9](https://github.com/Imhamza86/Attendly-Web/pull/9) merged as `fd19d73bc580d5d1d7553af3a492b5e3427c6c42`. PR CI [#50568321572](https://github.com/Imhamza86/Attendly-Web/actions/runs/50568321572) and main CI [#50568481335](https://github.com/Imhamza86/Attendly-Web/actions/runs/50568481335) both passed all three jobs, including 48 device registry/scan pgTAP assertions and Deno tests.
+- The separate RFID hardware repository has not been modified. Firmware integration, electrical validation and hardware-in-loop verification remain outstanding.
+- No hosted migration or Edge Function deployment has occurred; the hosted migration workflow and secrets/origin configuration remain separate release gates.
 
 ## Verification status
 - PR [#1](https://github.com/Imhamza86/Attendly-Web/pull/1) merged as `16f6bf807272225ac54b2eb24385c793a489d003`; its PR CI run [#27](https://github.com/Imhamza86/Attendly-Web/actions/runs/50495562216) passed both jobs.

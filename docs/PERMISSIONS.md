@@ -1,6 +1,6 @@
 # Attendly role and permission matrix
 
-**Status:** Phase 2 identity and Phase 3 core-record baselines are implemented. Phase 4 attendance permissions are merged and passed in PR/main CI. Phase 5 device lifecycle controls are in PR #9 and await CI; hosted RLS remains unverified. Final role policy still requires institution-owner approval.
+**Status:** Phase 2 identity and Phase 3 core-record baselines are implemented. Phase 4 attendance permissions are merged and passed in PR/main CI. Phase 5 device lifecycle controls are merged and passed in PR/main CI; hosted RLS remains unverified. Final role policy still requires institution-owner approval.
 
 ## 1. Rules
 

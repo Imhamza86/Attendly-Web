@@ -1,6 +1,6 @@
 # Attendly quality assurance strategy
 
-**Status:** Test strategy. Phase 4 pgTAP coverage passed in PR/main CI (28 attendance assertions). Phase 5 device registry/scan coverage is in PR #9: 48 pgTAP assertions plus Deno helper tests; PR CI is pending. Hosted and hardware-in-loop checks remain unperformed.
+**Status:** Test strategy. Phase 4 pgTAP coverage passed in PR/main CI (28 attendance assertions). Phase 5 device registry/scan coverage is merged and passed in PR/main CI: 48 pgTAP assertions plus Deno helper tests. Hosted and hardware-in-loop checks remain unperformed.
 
 ## 1. Quality gates
 

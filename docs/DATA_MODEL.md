@@ -1,6 +1,6 @@
 # Attendly data model
 
-**Status:** Phase 2 identity and Phase 3 core-record tables are implemented. Phase 4 attendance sessions, events, adjustments, RPCs and RLS are merged in PR #8 and passed PR/main CI; none of these migrations has been applied to the hosted project. Phase 5 device registry, hashed credentials, idempotent scan requests and rate limits are implemented in PR #9 and await CI; hosted deployment and physical hardware validation remain unperformed.
+**Status:** Phase 2 identity and Phase 3 core-record tables are implemented. Phase 4 attendance sessions, events, adjustments, RPCs and RLS are merged in PR #8 and passed PR/main CI; none of these migrations has been applied to the hosted project. Phase 5 device registry, hashed credentials, idempotent scan requests and rate limits are merged in PR #9 and passed PR/main CI; hosted deployment and physical hardware validation remain unperformed.
 
 ## 1. Data principles
 

@@ -1,6 +1,6 @@
 # Attendly API contract
 
-**Status:** REST endpoint paths remain proposed. Phase 4 database RPCs are merged and CI-green. Phase 5 device registry and scan ingest are implemented in PR #9 and await CI; no hosted migration or live service deployment is claimed.
+**Status:** REST endpoint paths remain proposed. Phase 4 database RPCs are merged and CI-green. Phase 5 device registry and scan ingest are merged in PR #9 and passed PR/main CI; no hosted migration or live service deployment is claimed.
 
 ## 1. General rules
 
