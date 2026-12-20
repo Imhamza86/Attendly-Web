@@ -1,4 +1,4 @@
-import {useEffect,useState} from "react";
+import {useEffect,useState,type FormEvent} from "react";
 import {Mail,RefreshCw,Shield,UserPlus,Users} from "lucide-react";
 import {useAuth} from "../../lib/auth/AuthProvider";
 import {supabase} from "../../lib/supabase/client";
@@ -48,7 +48,7 @@ export function TeamPage(){
 
   const assignableRoles=actorRole==="owner"?["admin","faculty","operator","auditor"] as const:["faculty","operator","auditor"] as const;
 
-  async function inviteMember(event:React.FormEvent<HTMLFormElement>){
+  async function inviteMember(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
     if(!supabase||!institutionId)return;
     setBusy(true);setError("");setSuccess("");
@@ -75,7 +75,7 @@ export function TeamPage(){
       _role:change.role??null,
       _status:change.status??null,
     });
-    if(updateError)setError(updateError.message.includes("42501")?"This role or membership change is not permitted.":"The membership could not be updated.");
+    if(updateError)setError(updateError.code==="42501"?"This role or membership change is not permitted.":"The membership could not be updated.");
     else{setSuccess("Membership updated and recorded in the audit log.");setRefreshKey(value=>value+1);}
     setSavingId(null);
   }
