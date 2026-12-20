@@ -1,73 +1,73 @@
-# Existing RFID system and Attendly integration boundary
+# Existing RFID prototype and Attendly integration boundary
 
-**Reviewed:** 2026-12-19  
-**Existing hardware/backend repository:** [RFID-Smart-Attendance-System](https://github.com/Imhamza86/RFID-Smart-Attendance-System)  
-**New web application repository:** [Attendly-Web](https://github.com/Imhamza86/Attendly-Web)
+**Reviewed:** 21 December 2026  
+**Hardware/firmware repository:** [RFID-Smart-Attendance-System](https://github.com/Imhamza86/RFID-Smart-Attendance-System)  
+**Staff web application:** [Attendly-Web](https://github.com/Imhamza86/Attendly-Web)
 
 ## 1. Why there are two repositories
 
-- `RFID-Smart-Attendance-System` remains the existing academic hardware/backend prototype and its project documentation.
-- `Attendly-Web` is the separate, larger Attendly product web application and its architecture/documentation.
-- Do not casually merge or overwrite the old project. Preserve its firmware/backend baseline and evidence.
-- Shared domain rules must remain consistent across both repositories; changes to attendance policy must be recorded in both places when relevant.
+- `RFID-Smart-Attendance-System` owns the ESP8266/RC522 firmware, circuit and component documentation, physical validation, legacy Apps Script prototype and a project dashboard.
+- `Attendly-Web` owns the staff application, Supabase database/Auth, attendance engine, reports, device registry and current scan API.
+- Their websites are separate: the hardware project dashboard is hosted on GitHub Pages; the staff workspace is deployed on Vercel.
+- Keep source code, secrets, CI and deployment independent. Cross-link the repositories and align only the published API contract and attendance semantics.
 
 ## 2. Existing prototype facts
 
-The existing repository contains:
-- React + TypeScript dashboard source under `web/`;
-- Apps Script backend modules and a single-file `backend/Standalone.gs` deployment bundle;
-- backend and firmware architecture documentation;
-- data design and API contract;
-- a smoke-test report and live endpoint test plan;
-- GitHub Pages workflow.
+The hardware repository contains a Google Apps Script/Google Sheets prototype. Its `doPost` handler passed five simulated smoke assertions: first scan IN, same-request retry idempotency, second scan OUT, third scan rejection and unknown-card rejection.
 
-The Apps Script project has been configured by the owner, created the Students and Attendance Sheets, and passed five local simulated smoke assertions: first scan IN, same Request_ID idempotency, second scan OUT, third scan rejection and unknown card rejection.
+Those tests invoked the Apps Script handler directly with simulated requests. They do not demonstrate a deployed Apps Script web app, external HTTPS transport or physical hardware integration. The legacy contract uses a shared key in its JSON body and remains documented as v1 prototype history.
 
-**Not demonstrated by those five tests:** deployed Apps Script web app, external HTTPS request, live ESP8266 integration, physical reader/LED/buzzer behaviour, concurrency under simultaneous real requests, or a full security assessment.
+The hardware repository now also contains ESP8266 firmware source targeting the current Attendly device API. Its PlatformIO NodeMCU build passed in Firmware CI run #2. This is compile evidence only; physical board and hardware-in-loop verification remain open.
 
-The source repository's project-status document may lag later GitHub Pages settings/deployment changes. Verify the current workflow run and published site before using that document as current deployment evidence.
+The hardware dashboard is a separate presentation preview with illustrative data. It is not the staff workspace or live attendance backend.
 
-## 3. Security and architecture boundary
+## 3. Current target architecture
 
-The prototype Apps Script contract currently places a shared API key in the JSON request and uses Google Sheets as persistence. This is acceptable only as a controlled prototype baseline with synthetic/test data and strict credential handling. A shared key embedded in ESP8266 firmware can be extracted with physical access, and a public Apps Script web endpoint is reachable by anyone who knows its URL; application-level checks still matter.
+```text
+ESP8266 + RC522
+  └─ per-device bearer credential over validated HTTPS
+       └─ Attendly-Web attendance-scan Edge Function
+            └─ tenant-scoped Supabase Postgres transaction
+                 └─ staff attendance register and reports
+```
 
-Do not copy that prototype shared key, spreadsheet ID, deployment URL or private Script Properties into Attendly's browser app or Git repository.
+The current device request contains `deviceId`, `requestId`, `rfidUid`, `sentAt` and `firmwareVersion`. The server verifies device credentials/status, freshness, rate limits and RFID credential fingerprint, then determines the attendance event. Firmware must use the same request ID on uncertain retries and signal success only after a confirmed server response.
 
-The production target documented in Attendly is a tenant-aware PostgreSQL system with database-enforced row-level security and a separate device ingest service. The Apps Script backend is not automatically a production-ready backend for the new website.
+See [RFID protocol](RFID_PROTOCOL.md) and the hardware repository's [firmware setup](https://github.com/Imhamza86/RFID-Smart-Attendance-System/tree/main/firmware).
 
-## 4. Integration strategy
+## 4. Security and architecture boundary
 
-### Stage A — preserve and verify prototype
-- Keep current Apps Script source and tests under the old repository.
-- Complete its live endpoint and hardware verification only when the owner chooses to continue that work.
-- Use synthetic student/card data for tests.
-- Do not expose the endpoint URL or shared secret in public GitHub.
+- Do not copy the Apps Script shared secret, spreadsheet ID, deployment URL or Script Properties into Attendly-Web.
+- Do not copy Supabase service-role keys, Edge Function secrets or user sessions into firmware or the public hardware dashboard.
+- The device receives only its own provisioned bearer credential, which can be rotated or revoked.
+- Never place device credentials in Git, screenshots, serial logs or Vite `VITE_*` variables.
+- RFID UIDs are cloneable identifiers; HMAC fingerprinting protects stored lookup values but does not make the card itself uncloneable.
+- ESP8266 flash can be physically extracted; treat a lost or compromised device as a credential revocation event.
 
-### Stage B — establish Attendly contracts
-- Use the Attendly API and data model docs as the target contract.
-- Keep attendance semantics identical: first IN, second OUT, third rejected, unknown/inactive rejected, same-ID retry idempotent.
-- Create a provider adapter so UI features depend on stable domain/API types rather than provider-specific SDK details.
+## 5. Integration sequence
 
-### Stage C — migrate to the approved production store
-- Export only approved data from Sheets.
-- Validate schema, duplicate cards, student identity, timestamps and timezone.
-- Import into a staging database first.
-- Reconcile event counts, IN/OUT pairs, rejected cases and sample records.
-- Preserve original event IDs and timestamps where possible; record migration provenance.
-- Run both systems in controlled comparison mode if needed, but designate only one system as authoritative at a time.
-- Switch device endpoint only after the new endpoint passes hardware-in-loop acceptance tests.
-- Revoke old device credentials and stop prototype writes after cutover.
+1. Finish Attendly Auth redirect and authorized institution onboarding.
+2. Add institution classes, students and RFID credential records using the staff workspace.
+3. Provision a device and assign it to the intended class.
+4. Put its one-time bearer credential in the ignored local firmware secrets header.
+5. Configure Wi-Fi and the verified TLS trust anchor.
+6. Flash the ESP8266 and test one controlled card scan.
+7. Verify the server response and the corresponding event in Attendly-Web.
+8. Test IN, OUT, duplicate retry, unknown/inactive card, daily limit, revoked device, Wi-Fi loss and uncertain timeout.
+9. Only after acceptance, record the hardware-in-loop result and use the system in a demonstration.
 
-## 5. Data reconciliation rules
+The legacy Apps Script endpoint is not required for this path and must not be treated as the current firmware backend.
 
-- Never merge records based only on student name; use institution-approved stable student identifiers.
-- Preserve RFID UID as a restricted credential input; create server-side keyed fingerprints in the new platform.
-- Do not create missing OUT events during migration.
-- Convert timestamps using their recorded source timezone; do not assume UTC if the source stored local wall time.
-- Detect duplicate Request_ID, duplicate Event_ID and duplicate student/date/event type.
-- Produce a migration report with imported, skipped, conflicting and unresolved counts.
-- Keep a rollback export until the institution accepts the migrated dataset.
+## 6. Data migration boundary
 
-## 6. Source-of-truth rule
+The existing Apps Script/Sheets test data is synthetic. Do not import it into Attendly without explicit approval and a reconciliation plan. If a future migration is needed:
+- use institution-approved stable student identifiers, not names;
+- preserve event IDs/timestamps and source timezone where possible;
+- detect duplicate cards, request IDs and event IDs;
+- do not invent missing OUT events;
+- import into a controlled staging environment first;
+- produce imported/skipped/conflict counts and preserve rollback evidence.
 
-Before production cutover, Apps Script/Sheets remains the prototype source of truth for its own tests. After a formally approved migration and cutover, the Attendly production database becomes authoritative. Do not dual-write silently or let two backends independently determine IN/OUT state.
+## 7. Source-of-truth rule
+
+The legacy Apps Script backend is authoritative only for its own isolated prototype tests. Attendly-Web is the target system for the current device protocol and hosted attendance workflow. Do not dual-write or let two backends independently determine IN/OUT state.
