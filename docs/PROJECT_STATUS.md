@@ -1,19 +1,19 @@
 # Attendly-Web project status
 
 **Last reviewed:** 21 December 2026  
-**Current delivery position:** Web implementation through Phase 5 is merged; the first Phase 6 reports/branding/motion batch is merged. Hosted Supabase migrations and Edge Functions are deployed, and Vercel has a READY deployment. Authentication onboarding and live end-to-end acceptance remain release blockers.
+**Current delivery position:** Phase 2 owner-bootstrap UI and Phase 3 operator lookup are now merged; Phases 4–5 web capabilities and the first Phase 6 reports/branding/motion batch are merged. Eleven hosted Supabase migrations and four Edge Functions are deployed. Vercel production is READY with SSO protection limited to preview deployments. Auth URL/template configuration, owner app-metadata authorization, first institution creation and live end-to-end acceptance remain release blockers.
 
 ## 1. Current release snapshot
 
 | Area | Verified state | Remaining work |
 |---|---|---|
-| GitHub main CI | Run [#50575262729](https://github.com/Imhamza86/Attendly-Web/actions/runs/50575262729) passed all 3 jobs | Continue green checks for every new PR |
-| Vercel | Latest recorded production deployment READY at [attendly-web-imhamza86.vercel.app](https://attendly-web-imhamza86.vercel.app) | Confirm intended reviewer access; Deployment Protection may gate the URL |
+| GitHub main CI | Run [#104](https://github.com/Imhamza86/Attendly-Web/actions/runs/50666264912) passed all 3 jobs | Continue green checks for every new PR |
+| Vercel | Latest production deployment READY at [attendly-web-imhamza86.vercel.app](https://attendly-web-imhamza86.vercel.app); root, /lookup, /reports, /attendance and /devices return HTTP 200 through Vercel verification | Clean-browser reviewer access still needs confirmation; SSO is configured for previews only |
 | Supabase project | ACTIVE_HEALTHY | Verify live user journeys |
-| Hosted migrations | 10 migration records applied | Reconcile the two service-role grant adjustments into tracked migration history |
+| Hosted migrations | 11 migration records applied | Reconcile the two service-role grant adjustments into tracked migration history |
 | Public database | 18 tables observed; all 18 have RLS enabled | Run hosted role/tenant negative tests |
 | Edge Functions | 4 ACTIVE: `invite-member`, `manage-rfid-credential`, `manage-device`, `attendance-scan` | Verify runtime secrets and live requests |
-| Auth | Invitation-only PKCE flow and privileged-role MFA gate are in code | Fix/verify magic-link redirect; complete owner bootstrap and institution onboarding |
+| Auth | Invitation-only PKCE flow and privileged-role MFA gate are in code | Verify magic-link redirect/template; set trusted owner app_metadata flag; test MFA and institution bootstrap |
 | Institution data | No institution or membership rows yet | Create first institution through the authorized AAL2 owner flow |
 | RFID hardware | Web-side device registry and scan endpoint exist | Companion firmware, TLS trust, physical reader and hardware-in-loop tests |
 
@@ -30,14 +30,18 @@ The production domain is a deployment target, not a claim that the site is publi
 ### Phase 2 — identity, institution and authorization
 **Implemented:** Supabase Auth integration, invitation-only sign-in, PKCE session handling, profiles, institutions, memberships, invitation hardening, tenant RLS, owner bootstrap RPC and TOTP MFA gate for owner/admin roles. Hosted identity and invitation migrations are applied.
 
-**Open:** Magic-link redirect issue is not yet verified as resolved. A sign-in link previously opened `http://localhost:3000`; a later send was logged with the production redirect, so an older email may have been clicked. Avoid sending repeated emails while rate-limited. Verify Supabase Authentication → URL Configuration: Site URL should be the intended Vercel origin and the exact production origin must be in Additional Redirect URLs. Also inspect Authentication → Email Templates → Magic Link: when the request supplies emailRedirectTo, use {{ .RedirectTo }} rather than constructing the link from {{ .SiteURL }}. See [Auth setup runbook](AUTH_SETUP.md). Then test one fresh link after the rate limit clears.
+**Implemented:** A first-institution setup screen is now available for accounts whose trusted app_metadata includes `can_create_institution=true`. The flow forces TOTP enrollment/challenge (AAL2), then calls the existing guarded `create_institution_with_owner` RPC and refreshes memberships.
 
-The signed-in account currently has no active institution membership. The first institution requires the trusted `can_create_institution` app-metadata authorization and AAL2. Do not bypass this gate or grant owner privileges through ad-hoc SQL. Complete TOTP enrollment/challenge first, then use the approved owner bootstrap process.
+**Open:** Magic-link redirect is not yet verified. A prior link opened `http://localhost:3000`; a later send was logged with the production redirect, so a stale email or Magic Link template using `{{ .SiteURL }}` may be responsible. Avoid repeated requests while rate-limited. Set Supabase Site URL to the production Vercel origin, add the exact production redirect, and use `{{ .RedirectTo }}` in the Magic Link template. See [Auth setup runbook](AUTH_SETUP.md).
+
+The account still has no active institution membership. A trusted administrator must merge `can_create_institution=true` into the intended owner's **app_metadata** (preserving provider keys); the owner must then sign in, complete TOTP and create the institution through the guarded UI. Never use user_metadata or ad-hoc SQL to bypass the gate.
 
 ### Phase 3 — core records
 **Implemented:** institution-scoped classes, students, faculty/class assignments, RFID credential issue/revoke, CSV import preview and record editing. Hosted core-record migrations are applied.
 
-**Open:** operator student lookup remains outstanding. Verify live CRUD, CSV validation and tenant isolation after onboarding.
+**Implemented:** operator student lookup is available through a minimal SECURITY DEFINER RPC, requiring active operator membership in the supplied active institution and returning at most 20 minimal rows. Direct student-table reads and all write/RFID permissions remain denied to operators. The hosted migration is applied.
+
+**Open:** verify live operator lookup, CRUD, CSV validation and tenant isolation after onboarding.
 
 ### Phase 4 — attendance engine
 **Implemented:** atomic IN/OUT state transitions, session locking, idempotency, immutable attendance event history, manual recording, audited corrections and the /attendance workspace. PR #8 and main CI passed, including 28 attendance pgTAP assertions. Hosted attendance migration is applied.
@@ -47,7 +51,7 @@ The signed-in account currently has no active institution membership. The first 
 ### Phase 5 — device registry and secure scan ingest
 **Implemented:** tenant-scoped device registry, one-time 256-bit device credentials, rotation/revocation, service-side token hashing, HMAC UID lookup, timestamp freshness, request idempotency, rate limiting and the /devices workspace. PR #9 and main CI passed, including 48 device registry/scan pgTAP assertions and Edge Function tests. Hosted device migration is applied; `attendance-scan` is ACTIVE with platform JWT verification disabled intentionally because it uses per-device bearer authentication.
 
-**Open:** confirm `RFID_HMAC_SECRET` is configured with at least 32 random bytes; verify `APP_ORIGIN` against the actual Vercel origin; run a live authenticated device request after provisioning. No physical firmware or hardware-in-loop test has been performed in this repository.
+**Open:** confirm `RFID_HMAC_SECRET` is configured with at least 32 random bytes; verify `APP_ORIGIN` against the actual Vercel origin; run a live authenticated device request after provisioning. Companion ESP8266 firmware source and PlatformIO build live in the separate hardware repository; the hardware CI compile is green. No physical firmware flash or hardware-in-loop test has been performed.
 
 ### Phase 6 — reports and operations
 **Merged foundation:** database-backed Reports workspace with institution-scoped date/class filters, attendance-session summaries, daily activity bars and CSV export. Branded loader, favicon, route entrance transitions, count-up metrics, rising report bars and reduced-motion handling are merged in PR #10. CI run #50575089258 passed all three jobs.
@@ -77,6 +81,7 @@ Recorded hosted migrations:
 - device registry
 - service-role audit read grant
 - service-role RFID credential access grant
+- operator student lookup
 
 Observed public tables (18): profiles, institutions, memberships, audit_events, invitation_rate_limits, classes, students, faculty_class_assignments, rfid_credentials, rfid_credential_rate_limits, attendance_sessions, attendance_events, attendance_adjustments, devices, device_credentials, device_admin_rate_limits, device_scan_requests and device_scan_rate_limits. RLS is enabled on all 18.
 
@@ -97,12 +102,13 @@ The latest Supabase security advisor returned:
 
 ## 5. Immediate release blockers and owner actions
 
-1. **Auth redirect:** in Supabase Dashboard → Authentication → URL Configuration, set Site URL to `https://attendly-web-imhamza86.vercel.app` and add that exact origin to Additional Redirect URLs. Keep localhost only for local development if required. Do not resend repeatedly while rate-limited.
-2. **Owner bootstrap:** enable TOTP on the invited owner account, verify AAL2, then grant the approved `can_create_institution` app-metadata authorization through a trusted admin path and create the institution through the guarded RPC. Never bypass the checks.
+1. **Auth redirect:** set Supabase Site URL and Additional Redirect URLs to the production Vercel origin, and ensure the Magic Link template uses `{{ .RedirectTo }}`. Do not request another email until the rate limit clears.
+2. **Owner bootstrap:** merge `can_create_institution=true` into the intended owner's trusted app_metadata, preserving existing provider keys. The owner then completes TOTP and creates the institution through the guarded UI/RPC.
 3. **Secrets:** verify `APP_ORIGIN` and `RFID_HMAC_SECRET` in Supabase Function Secrets. Do not paste secret values into chat, GitHub or browser variables.
-4. **Vercel access:** choose whether reviewers should access the Vercel deployment without Vercel authentication; configure Deployment Protection accordingly and test the URL from a clean browser.
-5. **Functional acceptance:** run one end-to-end sequence after onboarding: invitation/sign-in, MFA, create institution, add class/student, issue RFID credential, provision reader, IN scan, OUT scan, daily-limit rejection, attendance register and report export.
-6. **Release review:** complete the release checklist, including security advisor review, accessibility, privacy, backup/restore and monitoring.
+4. **Vercel access:** production SSO protection is now limited to previews; confirm reviewer access from a clean browser. Preview deployments remain protected.
+5. **Functional acceptance:** run invitation/sign-in, MFA, create institution, add class/student, operator lookup, issue RFID credential, provision reader, IN scan, OUT scan, daily-limit rejection, attendance register and report export.
+6. **Hardware acceptance:** configure the verified TLS root CA locally, flash the ESP8266, test real card reads and confirm server-authoritative attendance.
+7. **Release review:** complete the release checklist, including security advisor review, accessibility, privacy, backup/restore and monitoring.
 
 ## 6. Repository and companion hardware project
 
