@@ -1,7 +1,7 @@
 import {useEffect,useState} from "react";
 import {NavLink,Outlet,useLocation} from "react-router-dom";
 import {useAuth} from "../lib/auth/AuthProvider";
-import {Activity,Bell,BookOpen,CalendarDays,ChevronDown,Command,LayoutDashboard,Menu,Monitor,Moon,Search,Settings2,ShieldCheck,Sun,Users,X} from "lucide-react";
+import {Activity,Bell,BookOpen,CalendarDays,ChevronDown,ClipboardList,Command,LayoutDashboard,Menu,Monitor,Moon,Search,Settings2,ShieldCheck,Sun,Users,X} from "lucide-react";
 
 const items=[{label:"Overview",to:"/",icon:LayoutDashboard,end:true},{label:"Attendance",to:"/attendance",icon:CalendarDays},{label:"Students",to:"/students",icon:Users},{label:"Classes & sessions",to:"/classes",icon:BookOpen},{label:"Devices",to:"/devices",icon:Monitor},{label:"Reports",to:"/reports",icon:Activity}];
 
