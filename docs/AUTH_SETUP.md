@@ -46,6 +46,30 @@ The web client uses PKCE and `window.localStorage` for the auth verifier/session
 
 Do not share the magic-link URL, OTP, access token, refresh token or screenshots containing them.
 
-## 5. Current unresolved state
+
+## 6. First institution owner bootstrap
+
+The invited owner account currently has no active membership. The app supports a guarded first-institution flow, but it appears only when a trusted administrator grants the account the `can_create_institution` **app metadata** flag.
+
+In Supabase Dashboard → **Authentication → Users**, open the invited owner account and edit **app_metadata** to add:
+
+```json
+{
+  "can_create_institution": true
+}
+```
+
+Preserve existing app metadata keys such as `provider` and `providers`; merge this flag rather than replacing the entire object. Do not put this flag in user-editable `user_metadata`.
+
+Then:
+1. The owner signs in after the redirect configuration is corrected.
+2. The app requires TOTP enrollment and a successful authenticator challenge (AAL2).
+3. The owner sees the first-institution form.
+4. The app calls the guarded `create_institution_with_owner` RPC.
+5. The Auth provider refreshes memberships and opens the new owner workspace.
+
+Do not set the flag for ordinary invited users. Do not bypass the RPC with direct SQL or manually insert an owner membership.
+
+## 7. Current unresolved state
 
 A prior click opened `http://localhost:3000`. A later email request was logged with the production redirect, so it is not yet proven whether the clicked link was stale or the email template used `SiteURL`. No new link should be requested until the URL Configuration and template are reviewed and the rate limit has cleared.
