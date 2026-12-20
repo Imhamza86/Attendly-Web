@@ -31,10 +31,22 @@ No production student data in development. Staging uses synthetic or anonymised 
 
 The invitation and RFID credential Edge Functions are not deployed yet. Before deploying them:
 - Set `APP_ORIGIN` to the exact HTTPS frontend origin (scheme and hostname, no path).
-- Set `RFID_HMAC_SECRET` to a cryptographically random secret with at least 32 bytes. Keep it only in Supabase Edge Function secrets; never commit or send it in chat.
+- Set `RFID_HMAC_SECRET` to a cryptographically random secret with at least 32 bytes. Keep it only in Supabase Edge Function secrets; never commit or send it in chat. This same value must be used by RFID credential issuance and scan lookup. Do not rotate it without a planned re-fingerprinting migration, or existing card fingerprints will stop matching.
+- Set `APP_ORIGIN` to the exact deployed frontend origin for browser-facing invite, RFID credential and device management functions. The device scan function uses its per-device bearer credential and does not rely on browser CORS.
 - Supabase provides `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` to deployed functions. The service-role key must never be exposed to browser code.
 - Deploy only after the corresponding database migrations are applied and reviewed.
-- Verify invitation flow, MFA/AAL2 checks, RFID issue/list/revoke, rate limiting, audit actor attribution and CORS from the deployed frontend origin.
+- Verify invitation flow, MFA/AAL2 checks, RFID issue/list/revoke, device provision/rotate/revoke, one-time credential handling, scan authentication, timestamp freshness, idempotency, rate limits, audit attribution and CORS from the deployed frontend origin.
+
+Deployment commands (after migrations and function secrets are ready):
+
+```bash
+supabase functions deploy invite-member --project-ref naueetpouqmhchyepxix
+supabase functions deploy manage-rfid-credential --project-ref naueetpouqmhchyepxix
+supabase functions deploy manage-device --project-ref naueetpouqmhchyepxix
+supabase functions deploy attendance-scan --project-ref naueetpouqmhchyepxix
+```
+
+`attendance-scan` has platform JWT verification disabled by design because it validates its own per-device bearer credential and hashed credential record. Do not expose or reuse a human JWT as a device credential.
 
 ## 4. Release flow
 
@@ -68,4 +80,4 @@ The invitation and RFID credential Edge Functions are not deployed yet. Before d
 
 ## 7. Approval boundary
 
-The existing Supabase development project is the only selected hosted backend environment. Its migration requires the GitHub repository secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`, followed by review of the dry-run and explicit `apply_migrations=true` selection. No production hosting account, domain, recurring payment or production service is to be created or activated without the project owner's explicit approval.
+The existing Supabase development project is the only selected hosted backend environment. Its migration requires the GitHub repository Actions secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`, followed by a dry-run review and a separate explicit `apply_migrations=true` workflow run. Edge Function deployment also requires `SUPABASE_ACCESS_TOKEN` and the Supabase Function secrets `APP_ORIGIN` and `RFID_HMAC_SECRET`. No secret value should be pasted into chat. No production hosting account, domain, recurring payment or production service is to be created or activated without the project owner's explicit approval.

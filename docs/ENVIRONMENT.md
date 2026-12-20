@@ -19,13 +19,21 @@ A publishable/anonymous key is not a secret; its safety depends on correct datab
 Illustrative server function secret names:
 - `SUPABASE_URL`
 - `SUPABASE_SERVICE_ROLE_KEY` (only if function needs privileged access; prefer scoped DB/RPC where possible)
-- `RFID_UID_HMAC_KEY`
-- `DEVICE_CREDENTIAL_PEPPER` (only if required by chosen credential design)
+- `APP_ORIGIN` (exact HTTPS frontend origin for browser-facing Edge Functions)
+- `RFID_HMAC_SECRET` (at least 32 random bytes; stable institution-scoped HMAC key for RFID UID fingerprints; changing it requires re-fingerprinting existing credentials)
 - `MAIL_PROVIDER_API_KEY` (if email integration is selected)
 
-Exact names depend on the final provider and function runtime. Keep separate values per environment.
+Supabase injects `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` into deployed Edge Functions. The service-role key must never be exposed to browser code. Per-device credentials are random 256-bit tokens; only SHA-256 hashes are stored in the database, and plaintext is shown once at provisioning/rotation. Keep separate function secrets per environment.
 
-## 3. Repository hygiene
+## 3. GitHub Actions secrets
+
+The manual development migration workflow expects these repository Actions secrets (names only; never put their values in source or chat):
+- `SUPABASE_ACCESS_TOKEN`
+- `SUPABASE_DB_PASSWORD`
+
+The migration workflow defaults to dry-run. Applying migrations requires a separate explicit workflow dispatch with `apply_migrations=true` after reviewing the preview.
+
+## 4. Repository hygiene
 
 - Commit `.env.example` only with blank values and explanatory comments.
 - Ignore `.env`, `.env.*` except approved examples, local secrets, service-account files, exports and database dumps.
@@ -33,7 +41,7 @@ Exact names depend on the final provider and function runtime. Keep separate val
 - If a secret is committed, revoke/rotate it immediately; deleting the line does not remove it from Git history.
 - Enable GitHub secret scanning and push protection where available.
 
-## 4. Local development
+## 5. Local development
 
 - Use synthetic fixture data.
 - Use a local or dedicated development database.
@@ -41,6 +49,6 @@ Exact names depend on the final provider and function runtime. Keep separate val
 - Do not run migrations or scripts against production by default.
 - Make environment selection explicit; fail closed if required configuration is missing.
 
-## 5. Rotation and offboarding
+## 6. Rotation and offboarding
 
 Maintain a secret inventory and rotation procedure. Rotate on exposure, suspected compromise, staff/provider changes and scheduled policy. Revoke user sessions and device credentials independently. Verify old credentials fail after rotation.
