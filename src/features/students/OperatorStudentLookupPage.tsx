@@ -25,7 +25,8 @@ export function OperatorStudentLookupPage(){
 
   useEffect(()=>{
     let alive=true;
-    if(!supabase||!institutionId||term.length<2){
+    const client=supabase;
+    if(!client||!institutionId||term.length<2){
       setRows([]);
       setLoading(false);
       setError("");
@@ -35,7 +36,7 @@ export function OperatorStudentLookupPage(){
       const run=async()=>{
         setLoading(true);
         setError("");
-        const {data,error:lookupError}=await supabase.rpc("lookup_students_for_operator",{
+        const {data,error:lookupError}=await client.rpc("lookup_students_for_operator",{
           _institution_id:institutionId,
           _query:term,
         });
