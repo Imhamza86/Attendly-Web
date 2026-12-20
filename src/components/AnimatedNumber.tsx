@@ -17,7 +17,7 @@ export function AnimatedNumber({value,suffix="",prefix="",duration=720}:{value:n
     };
     timer=setInterval(tick,16);
     tick();
-    return()=>{if(timer)clearInterval(timer);cancelAnimationFrame(frame);};
+    return()=>{if(timer)clearInterval(timer);};
   },[value,duration]);
   return <>{prefix}{display.toLocaleString()}{suffix}</>;
 }
