@@ -1,6 +1,6 @@
 # Attendly implementation roadmap
 
-**Status:** Active implementation. Phases 0–3 have implementation baselines; Phase 4 attendance engine and workspace are in review. See [project status](PROJECT_STATUS.md) for verified CI and hosted-environment gates.
+**Status:** Active implementation. Phases 0–4 have implementation baselines; Phase 4 is merged and CI-green. Phase 5 web-side device registry and scan ingest are in review. See [project status](PROJECT_STATUS.md) for verified CI and hosted-environment gates.
 
 ## Phase 0 — Documentation and decisions
 **Deliverables:** Product brief, design system, architecture, data model, API/device contract, security/threat model, privacy, UX, accessibility, QA, operations and release docs.  
@@ -36,7 +36,7 @@
 - Device registry and credential provisioning/rotation/revocation.
 - ESP8266 protocol implementation, TLS validation, device diagnostics and failure behaviour.
 - Hardware-in-loop tests.
-**Current work:** Next is the web-side device registry and trusted ingest endpoint in Attendly-Web. The separate hardware repository remains unchanged; firmware integration and hardware-in-loop tests require explicit authorization to work in that repository.
+**Current work:** PR #9 implements the web-side registry, one-time device credentials, rotate/revoke operations, trusted scan endpoint, HMAC card lookup, idempotent scan cache, rate limits and Devices workspace. Firmware integration and hardware-in-loop tests remain separate; the hardware repository is unchanged.
 **Gate:** Physical reader produces verified server-confirmed events; no fake live state.
 
 ## Phase 6 — Reports and operations

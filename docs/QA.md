@@ -1,6 +1,6 @@
 # Attendly quality assurance strategy
 
-**Status:** Test strategy. Phase 4 pgTAP coverage is merged and passed in PR/main CI (28 attendance assertions). Hosted and hardware-in-loop checks remain unperformed.
+**Status:** Test strategy. Phase 4 pgTAP coverage passed in PR/main CI (28 attendance assertions). Phase 5 device registry/scan coverage is in PR #9: 48 pgTAP assertions plus Deno helper tests; PR CI is pending. Hosted and hardware-in-loop checks remain unperformed.
 
 ## 1. Quality gates
 
@@ -27,6 +27,7 @@
 - Parallel scan requests for same student/day.
 - Same request ID replay returns original result.
 - Credential rotation/revocation.
+- Phase 5 device lifecycle authorization, one-time token hashing, per-device rate limiting, request replay caching, timestamp freshness, class mismatch and atomic IN/OUT selection.
 - Attendance adjustment audit history.
 - Export query scoping and audit logging.
 - Migration from empty database and upgrade from previous schema.

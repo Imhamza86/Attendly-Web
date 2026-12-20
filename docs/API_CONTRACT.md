@@ -1,6 +1,6 @@
 # Attendly API contract
 
-**Status:** REST endpoint paths remain proposed. Phase 4 database RPCs are merged in PR #8 and passed PR/main CI; no hosted migration or live service deployment is claimed.
+**Status:** REST endpoint paths remain proposed. Phase 4 database RPCs are merged and CI-green. Phase 5 device registry and scan ingest are implemented in PR #9 and await CI; no hosted migration or live service deployment is claimed.
 
 ## 1. General rules
 
@@ -76,52 +76,34 @@ The current application uses Supabase RPCs for the attendance write paths; the R
 
 RPC result statuses include `accepted`, `duplicate`, `conflict`, `invalid_request`, `invalid_time`, `invalid_correction`, `student_unavailable`, `class_unavailable`, `institution_unavailable` and `not_authorised`. The UI maps these to safe user-facing messages.
 
-## 5. Device scan endpoint
+## 5. Device management and scan ingest (Phase 5 PR #9)
 
-`POST /api/v1/device/scans`
+### Device lifecycle
+`POST /functions/v1/manage-device` uses the signed-in administrator's Supabase access token and requires owner/admin membership with AAL2. Supported actions:
+- `provision`: register a device code, label and optional class; generate a random 256-bit bearer credential.
+- `rotate`: revoke the prior credential and issue a new version.
+- `revoke`: disable the device and all active credentials with a required reason.
 
-Headers:
-- `Authorization: Bearer <per-device-random-credential>`
-- `Content-Type: application/json`
-- `Idempotency-Key: <same UUID as requestId>`
+The plaintext credential is returned exactly once. Only its SHA-256 hash is stored. Device lifecycle actions are database-atomic, audited and limited to 10 operations per actor/institution/hour.
 
-Body:
+### Reader attendance scan
+`POST /functions/v1/attendance-scan` uses a per-device bearer credential (not a human JWT). Request body:
 ```json
 {
-  "apiVersion": "1",
+  "deviceId": "81000000-0000-4000-8000-000000000001",
   "requestId": "c8c6a50b-2b47-4ad1-9c65-51d07c941ab0",
-  "deviceId": "NODE01",
   "rfidUid": "A1B2C3D4",
-  "sentAt": "2026-12-19T10:30:00Z",
+  "sentAt": "2026-12-20T10:30:00Z",
   "firmwareVersion": "0.1.0"
 }
 ```
+- The device ID must match the authenticated credential; request IDs are UUIDs and are idempotent per device.
+- Device timestamp must be timezone-qualified ISO-8601 and within five minutes of server time.
+- The raw UID is transient input only. The server computes an institution-scoped HMAC fingerprint and never stores or logs the raw UID.
+- Device scan requests are rate-limited to 60/minute by default. Accepted and rejected outcomes are cached; replaying the same request ID returns the original response.
+- The database transaction locks the student/day session and determines IN versus OUT atomically. A third scan is rejected. Assigned-class readers reject students from other classes.
 
-The raw UID is transient input only. The server computes a keyed fingerprint and must not persist the raw UID in normal records or logs.
-
-Accepted IN:
-```json
-{
-  "ok": true,
-  "code": "RECORDED_IN",
-  "requestId": "c8c6a50b-2b47-4ad1-9c65-51d07c941ab0",
-  "eventId": "uuid",
-  "eventType": "IN",
-  "serverTimestamp": "2026-12-19T10:30:01Z"
-}
-```
-
-Accepted OUT uses `RECORDED_OUT` and `eventType: "OUT"`.
-
-Rejection:
-```json
-{
-  "ok": false,
-  "code": "UNKNOWN_CARD",
-  "requestId": "c8c6a50b-2b47-4ad1-9c65-51d07c941ab0",
-  "message": "Card is not registered."
-}
-```
+Success returns `RECORDED_IN` or `RECORDED_OUT` with event/session IDs. Rejections include `UNKNOWN_CARD`, `INACTIVE_CARD`, `CLASS_MISMATCH`, `CLASS_UNAVAILABLE`, `DAILY_LIMIT_REACHED`, `REQUEST_EXPIRED` and `RATE_LIMITED`.
 
 ## 6. Error codes
 

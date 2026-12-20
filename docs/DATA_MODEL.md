@@ -1,6 +1,6 @@
 # Attendly data model
 
-**Status:** Phase 2 identity and Phase 3 core-record tables are implemented. Phase 4 attendance sessions, events, adjustments, RPCs and RLS are merged in PR #8 and passed PR/main CI; none of these migrations has been applied to the hosted project. Devices, scan request persistence, notifications, imports/exports and calendar/settings remain later-phase work.
+**Status:** Phase 2 identity and Phase 3 core-record tables are implemented. Phase 4 attendance sessions, events, adjustments, RPCs and RLS are merged in PR #8 and passed PR/main CI; none of these migrations has been applied to the hosted project. Phase 5 device registry, hashed credentials, idempotent scan requests and rate limits are implemented in PR #9 and await CI; hosted deployment and physical hardware validation remain unperformed.
 
 ## 1. Data principles
 
@@ -46,11 +46,21 @@
 - Unique active fingerprint within institution. Do not expose this field to faculty unless a specific operational need is approved.
 - Card UID is cloneable on some card families; a match identifies a registered card, not a cryptographically authenticated human.
 
-### devices
-- `id`, `institution_id`, `device_code`, `label`, `class_id` nullable, `status`, `credential_hash`, `credential_version`, `last_seen_at`, `firmware_version`, `created_at`, `revoked_at`.
-- Store only a one-way hash of a high-entropy per-device bearer credential. Show the credential only once during provisioning.
-- Never store a fleet-wide shared secret in firmware or browser code.
-- Rotate/revoke credentials and record actor/time/reason.
+### devices (Phase 5 implementation in PR #9)
+- `id`, `institution_id`, `device_code`, `label`, nullable `class_id`, `status`, `credential_version`, `firmware_version`, `last_seen_at`, `created_by`, `modified_by`, `revoked_by`, `revocation_reason`, `revoked_at`, `created_at`, `updated_at`.
+- Unique `(institution_id, device_code)`; optional class assignment is protected by a same-institution composite foreign key.
+- Browser roles have read-only RLS scope: owner/admin AAL2, operator/auditor institution scope, faculty assigned-class scope. Lifecycle writes are trusted Edge Function operations.
+
+### device_credentials (Phase 5 implementation in PR #9)
+- `id`, `institution_id`, `device_id`, `credential_version`, `token_hash`, `status`, `created_by`, `created_at`, `revoked_by`, `revoked_at`.
+- Store only SHA-256 hashes of random 256-bit per-device bearer credentials. The plaintext token is returned once at provisioning/rotation and is never readable from the database.
+- One active credential per device; rotation revokes the old version before inserting the next. Revocation disables all active credentials.
+
+### device_scan_requests and rate limits (Phase 5 implementation in PR #9)
+- `device_scan_requests`: institution/device/request UUID, result status, optional attendance event/session IDs, safe response JSON and receive time. Unique per institution/device/request; caches accepted and rejected results without raw UID.
+- `device_scan_rate_limits`: per-device minute bucket; scan endpoint limited to 60 requests/minute by default.
+- `device_admin_rate_limits`: per-actor/institution hour bucket for device provisioning, rotation and revocation.
+- Both rate-limit tables and scan request cache are service-role-only.
 
 ### attendance_sessions (Phase 4 implementation in PR #8)
 - `id`, `institution_id`, `student_id`, `class_id`, `attendance_date`, immutable student number/name and class/division snapshots, `check_in_at`, `check_out_at`, `status`, `created_by`, `updated_by`, `created_at`, `updated_at`.
