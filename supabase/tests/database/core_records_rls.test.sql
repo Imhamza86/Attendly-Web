@@ -65,7 +65,7 @@ select is((select count(*)::integer from public.students),0,'operator cannot enu
 select is((select count(*)::integer from public.lookup_students_for_operator(current_setting('test.core_institution')::uuid,'Student')),2,'operator can search matching student names');
 select is((select count(*)::integer from public.lookup_students_for_operator(current_setting('test.core_institution')::uuid,'CS001')),1,'operator can search by student number');
 select is((select count(*)::integer from public.lookup_students_for_operator(current_setting('test.core_institution')::uuid,'x')),0,'operator lookup requires at least two characters');
-select throws_ok($insert into public.students(institution_id,student_number,full_name,created_by) values(current_setting('test.core_institution')::uuid,'OP001','Operator Cannot Create',auth.uid())$,'42501',null,'operator cannot create student records');
+select throws_ok($$insert into public.students(institution_id,student_number,full_name,created_by) values(current_setting('test.core_institution')::uuid,'OP001','Operator Cannot Create',auth.uid())$$,'42501',null,'operator cannot create student records');
 reset role;
 
 select is((select count(*)::integer from public.audit_events where institution_id=current_setting('test.core_institution')::uuid and resource_type in ('classes','students','faculty_class_assignments')),7,'core record changes create audit events');
