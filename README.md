@@ -17,7 +17,7 @@ A secure, institution-scoped attendance workspace connecting staff operations, a
 
 ---
 
-> **Release status — 21 December 2026:** the web application is deployed to Vercel; the latest production deployment is READY and production SSO protection is limited to preview deployments. Eleven Supabase migrations and four Edge Functions are hosted. Main CI run [#104](https://github.com/Imhamza86/Attendly-Web/actions/runs/50666264912) passed all three jobs. Owner-bootstrap and operator-lookup code is merged, but Auth URL/email-template configuration, owner authorization, first institution creation and live end-to-end acceptance remain open. A clean-browser reviewer test is still required. **Do not enter real student data yet.**
+> **Release status — 21 December 2026:** the web application is deployed to Vercel; the latest production deployment is READY and production SSO protection is limited to preview deployments. Thirteen Supabase migrations and four Edge Functions are hosted. Main CI run [#115](https://github.com/Imhamza86/Attendly-Web/actions/runs/50668804458) passed all three jobs. Owner-bootstrap, operator-lookup, Team, Settings and Audit log code is merged, but Auth URL/email-template configuration, owner authorization, first institution creation and live end-to-end acceptance remain open. A clean-browser reviewer test is still required. **Do not enter real student data yet.**
 
 ## What Attendly does
 
@@ -70,7 +70,7 @@ The hardware companion repository is separate: [RFID-Smart-Attendance-System](ht
 ### Hosted environment observed
 
 - Supabase project: active/healthy.
-- Twelve hosted migrations recorded, including the operator student lookup migration and the two service-role grant adjustments.
+- Thirteen hosted migrations recorded, including the operator student lookup migration and the two service-role grant adjustments.
 - Eighteen public tables observed; RLS is enabled on all eighteen.
 - Four Edge Functions are ACTIVE: `invite-member`, `manage-rfid-credential`, `manage-device` and `attendance-scan`.
 - Latest recorded main CI run: [Attendly CI run #104](https://github.com/Imhamza86/Attendly-Web/actions/runs/50666264912) — frontend typecheck/lint/tests/build, database migration/RLS tests and Edge Function typecheck/tests all succeeded.

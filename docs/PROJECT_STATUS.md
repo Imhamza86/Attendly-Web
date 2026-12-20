@@ -1,16 +1,16 @@
 # Attendly-Web project status
 
 **Last reviewed:** 21 December 2026  
-**Current delivery position:** Phase 2 owner-bootstrap UI, Phase 3 operator lookup, and Phase 6 Team/Settings workspaces are implemented on the current feature branch; Phases 4–5 web capabilities and the first Phase 6 reports/branding/motion batch are merged. Eleven hosted Supabase migrations and four Edge Functions are deployed. Vercel production is READY with SSO protection limited to preview deployments. Auth URL/template configuration, owner app-metadata authorization, first institution creation and live end-to-end acceptance remain release blockers.
+**Current delivery position:** Phase 2 owner-bootstrap UI, Phase 3 operator lookup, and Phase 6 Team/Settings/Audit workspaces are merged. Phases 4–5 web capabilities and the first Phase 6 reports/branding/motion batch are merged. Thirteen hosted Supabase migrations and four Edge Functions are deployed. Vercel production is READY with SSO protection limited to preview deployments. Auth URL/template configuration, owner app-metadata authorization, first institution creation and live end-to-end acceptance remain release blockers.
 
 ## 1. Current release snapshot
 
 | Area | Verified state | Remaining work |
 |---|---|---|
-| GitHub main CI | Run [#104](https://github.com/Imhamza86/Attendly-Web/actions/runs/50666264912) passed all 3 jobs | Continue green checks for every new PR |
+| GitHub main CI | Run [#115](https://github.com/Imhamza86/Attendly-Web/actions/runs/50668804458) passed all 3 jobs | Continue green checks for every new PR |
 | Vercel | Latest production deployment READY at [attendly-web-imhamza86.vercel.app](https://attendly-web-imhamza86.vercel.app); root, /lookup, /reports, /attendance and /devices return HTTP 200 through Vercel verification | Clean-browser reviewer access still needs confirmation; SSO is configured for previews only |
 | Supabase project | ACTIVE_HEALTHY | Verify live user journeys |
-| Hosted migrations | 12 migration records applied | Reconcile the two service-role grant adjustments into tracked migration history |
+| Hosted migrations | 13 migration records applied; equivalent service-role grants are now tracked in GitHub migrations | Keep hosted migration history and repository migration files aligned on future changes |
 | Public database | 18 tables observed; all 18 have RLS enabled | Run hosted role/tenant negative tests |
 | Edge Functions | 4 ACTIVE: `invite-member`, `manage-rfid-credential`, `manage-device`, `attendance-scan` | Verify runtime secrets and live requests |
 | Auth | Invitation-only PKCE flow and privileged-role MFA gate are in code | Verify magic-link redirect/template; set trusted owner app_metadata flag; test MFA and institution bootstrap |
@@ -56,7 +56,9 @@ The account still has no active institution membership. A trusted administrator 
 ### Phase 6 — reports and operations
 **Merged foundation:** database-backed Reports workspace with institution-scoped date/class filters, attendance-session summaries, daily activity bars and CSV export. Branded loader, favicon, route entrance transitions, count-up metrics, rising report bars and reduced-motion handling are merged in PR #10. CI run #50575089258 passed all three jobs.
 
-**Open:** complete the remaining reporting/reconciliation needs and operational workspaces, including Team & roles, Settings, audit viewer, notifications and meaningful Overview data sourced from the database. Overview remains explicitly labelled synthetic preview content.
+**Implemented and merged:** Team & roles includes the tenant-scoped member directory, Edge Function invitations, audited role changes and suspension/reactivation. Institution Settings uses an owner-only audited RPC for name/timezone updates. The role-scoped Audit log is read-only and shows the latest 100 institution events with search and outcome filters. Direct authenticated membership/institution writes are revoked; required Edge Function service-role grants are tracked in migrations.
+
+**Open:** notifications and broader overview/reconciliation workflows; live-test invitations, role changes, settings and audit visibility after owner onboarding. Overview remains explicitly labelled synthetic preview content.
 
 ### Phase 7 — security, accessibility and release hardening
 **Open:** hosted negative tests, independent security review, accessible interaction review, responsive QA, performance, privacy/retention approval, monitoring, backup/restore rehearsal and incident response.
@@ -82,7 +84,8 @@ Recorded hosted migrations:
 - service-role audit read grant
 - service-role RFID credential access grant
 - operator student lookup
-- audited team and institution settings operations plus narrowly scoped service-role grants for invitation/audit Edge Functions
+- team/settings operations
+- service-role grant reconciliation
 
 Observed public tables (18): profiles, institutions, memberships, audit_events, invitation_rate_limits, classes, students, faculty_class_assignments, rfid_credentials, rfid_credential_rate_limits, attendance_sessions, attendance_events, attendance_adjustments, devices, device_credentials, device_admin_rate_limits, device_scan_requests and device_scan_rate_limits. RLS is enabled on all 18.
 
