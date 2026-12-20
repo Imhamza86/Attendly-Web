@@ -9,6 +9,7 @@ import "./reports.css";
 type ClassOption={id:string;name:string;division:string};
 type SessionRow={id:string;attendance_date:string;status:"not_started"|"checked_in"|"completed";student_name_snapshot:string;student_number_snapshot:string;class_name_snapshot:string;check_in_at:string|null;check_out_at:string|null};
 
+function dateValue(date:Date){return date.toISOString().slice(0,10);}
 function shiftDate(days:number){const date=new Date();date.setDate(date.getDate()+days);return dateValue(date);}
 function csvCell(value:string){return '"'+value.replace(/"/g,'""')+'"';}
 
